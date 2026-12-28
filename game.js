@@ -247,12 +247,19 @@ const di=((me.d%N)+N)%N;while(gp<n-1&&s[gp*4+3]<di)gp++;if(t>2)delta=t-gp/10}
 
 // ---------- start, finish, input ----------
 function start(){if(state!=='menu')return;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();mirrorLayout()}
-function toMenu(msg){state='menu';root.classList.remove('race');ghost.visible=false;for(const k in keys)keys[k]=0;if(msg)$('msg').textContent=msg}
-$('go').onclick=start;$('quit').onclick=()=>toMenu('Yarıştan çıktın. Hazır olunca yeniden başla.');
+function toMenu(msg){unpause();state='menu';root.classList.remove('race');ghost.visible=false;for(const k in keys)keys[k]=0;if(msg)$('msg').textContent=msg}
+$('go').onclick=start;
+// ---------- pause: 0 running, 1 paused, 2 counting back in ----------
+let paused=0,backIn=0;
+function pause(){if(state!=='race'||paused===1)return;paused=1;for(const k in keys)keys[k]=0;root.classList.add('paused');$('count').textContent='';if(ac)ac.suspend();$('resume').focus({preventScroll:true})}
+function resume(){if(paused!==1)return;paused=2;backIn=2;root.classList.remove('paused');document.activeElement&&document.activeElement.blur()}
+function unpause(){paused=0;root.classList.remove('paused');if(ac&&!document.hidden)ac.resume()}
+$('quit').onclick=()=>{$('quit').blur();pause()};$('resume').onclick=resume;$('again').onclick=()=>{toMenu();start()};$('leave').onclick=()=>toMenu('Yarıştan çıktın. Hazır olunca yeniden başla.');
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',pause);
 const map={ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'h',ShiftLeft:'h'};
 function rescue(){const c=cars[0],t=tan(c.i);c.x=P[c.i].x;c.z=P[c.i].z;c.h=Math.atan2(t.x,t.z);c.v=c.lat=c.yr=c.s=0;c.drift=false;last=[null,null];sway(c,0)}
 addEventListener('keydown',e=>{if(e.code==='Space'&&state==='menu'){e.preventDefault();if(!e.repeat){start();return}}
-if(state!=='race')return;if(map[e.code]){keys[map[e.code]]=1;e.preventDefault()}if(e.code==='KeyR')rescue();if(e.code==='Escape')$('quit').click()});
+if(state!=='race')return;if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!e.repeat)paused===1?resume():pause();return}if(paused===1)return;if(map[e.code]){keys[map[e.code]]=1;e.preventDefault()}if(e.code==='KeyR'&&!paused)rescue()});
 addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;steerAxis=0});
 // touch: the whole lower left is the steering area, the thumb can land anywhere in it
 let steerAxis=0,sid=null,sx0=0;const zone=$('zone'),wheel=$('wheel'),knob=$('knob');
@@ -278,7 +285,7 @@ const kOut=ac.createGain(),kLp=ac.createBiquadFilter(),kOsc=ac.createOscillator(
 kOsc.connect(kTone);kTone.connect(kLp);kOsc.connect(kMod);kMod.connect(kChop.gain);ns.connect(kChop);kChop.connect(kLp);kLp.connect(kOut);kOut.connect(ac.destination);kOsc.start();
 eng={buf,grass:band('lowpass',300,.7,ac.destination),gravel:band('bandpass',1700,.8,ac.destination),kOut,kOsc,kLp,out,lp,osc,intake:band('bandpass',400,1.2,mix),skid:band('bandpass',950,3.5,ac.destination),rain:band('highpass',2500,.5,ac.destination),wind:band('lowpass',420,.4,ac.destination),sq,sqg}}
 function mute(){muted=!muted;$('snd').textContent=muted?'Ses kapalı':'Ses açık';$('snd').blur()}$('snd').onclick=mute;addEventListener('keydown',e=>{if(e.code==='KeyM')mute()});
-document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():paused||ac.resume()});
 const G=[0,60,105,155,205,260,345];
 let cut=0,hadGas=false,popWait=0,pops=[],flame=0,fl=null;
 // a burst is a list of delays; each one is a bang and a flash from the exhausts
@@ -375,4 +382,4 @@ engine(me,dt,gasOn,state==='race'&&t0>0?slip:0);if(state==='race'){hudText(me);m
 function hudText(me){$('count').textContent=t0<0?Math.ceil(-t0):t0<.8?'Başla':'';const pos=1+cars.filter(c=>c!==me&&c.d>me.d).length,name=(TURNS.filter(x=>x[0]<=me.i/N+.008).pop()||[0,''])[1];
 $('info').innerHTML=`<b>${pos}/4</b> sıra<br>Tur ${clamp(Math.floor(me.d/N)+1,1,LAPS)}/${LAPS}, ${(Math.max(0,me.d)*STEP/1000).toFixed(1).replace('.',',')} km<br>${fmt(Math.max(0,lapNo<0?t0:t0-lapAt))}${delta!==null?` <span class="${delta>0?'up':'dn'}">${delta>0?'+':'−'}${Math.abs(delta).toFixed(1).replace('.',',')}</span>`:''}${best?`<br>En iyi ${fmt(best.t)}`:''}${name?`<br>${name}`:''}`}
 addEventListener('resize',size);size();
-ren.setAnimationLoop(t=>{const ms=t-clock,dt=Math.min(ms/1000,.05)||0;clock=t;frame++;adapt(ms);step(dt);if(cars.length&&P)reflect();ren.render(scene,cam);if(cars.length)mirror()});
+ren.setAnimationLoop(t=>{const ms=t-clock,dt=Math.min(ms/1000,.05)||0;clock=t;frame++;if(paused===2){backIn-=dt;$('count').textContent=backIn>0?Math.ceil(backIn):'';if(backIn<=0)unpause()}if(!paused){adapt(ms);step(dt)}if(cars.length&&P)reflect();ren.render(scene,cam);if(cars.length)mirror()});

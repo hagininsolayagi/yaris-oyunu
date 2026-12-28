@@ -17,7 +17,7 @@ Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda
 | Space | Menüde başlat, yarışta el freni |
 | R | Piste dön |
 | M | Sesi aç, kapat |
-| Esc | Menü |
+| Esc veya P | Duraklat |
 
 ## Geliştirmek
 
