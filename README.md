@@ -2,10 +2,11 @@
 
 Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda da çalışır.
 
-- **Pistler:** Istanbul Park, Nürburgring GP, Monza, Spa
+- **Pistler:** Istanbul Park, Silverstone, Monaco, Imola, Nürburgring GP, Spa, Monza, COTA, Interlagos
+- **Modlar:** tek yarış, 9 yarışlık sezon, online oda; yarışçı profili ve kariyer
 - **Arabalar:** Berk 4x4, Göktuğ V3, Cihat V10, Mehmed GT, Atanur RS, Furkan Coupé ve Semihline
 - **Koşullar:** gündüz veya gece, açık veya yağmurlu hava
-- Drift, üç zorluk seviyesi, en iyi tur ve hayalet araba
+- Çarpışma fiziği ve görsel hasar, drift, üç zorluk seviyesi, en iyi tur ve hayalet araba
 
 ## Oynamak
 
@@ -53,7 +54,7 @@ python3 build.py
 ## Kaynaklar
 
 - Araba modelleri bu oyun için yapıldı.
-- Istanbul Park rotası: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), MIT. Lisans metni `UCUNCU-TARAF-LISANSLARI.md` içinde.
+- Istanbul Park, Silverstone ve Monaco rotaları: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), MIT. Lisans metni `UCUNCU-TARAF-LISANSLARI.md` içinde.
 - Diğer pist rotaları: [drjackyl/JRT-Trackmaps](https://github.com/drjackyl/JRT-Trackmaps), Unlicense.
 - [Three.js](https://threejs.org), MIT.
 - [PeerJS](https://peerjs.com), MIT.
