@@ -67,6 +67,12 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 .rot #stage{transform-origin:0 0;transform:translateX(100vw) translateX(var(--fix,0px)) rotate(90deg)}
 .rot{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
 #turn{display:none;left:0;right:0;top:calc(23% + 4px);text-align:center;font-size:22px;text-shadow:0 2px 8px #000c}.rot #turn.on{display:block}
+#res{position:fixed;inset:0;display:none;place-items:center;background:#0b1c11b8}#res.on{display:grid}.race #res.on~#pause{display:none}
+#res>div{width:min(420px,calc(88*var(--vw)));max-height:calc(96*var(--vh));overflow:auto}#res h2{margin:0 0 8px;font-size:38px;line-height:1;font-style:italic;font-weight:700}
+#res ol{list-style:none;margin:0 0 12px;padding:0}#res li{display:flex;align-items:center;gap:10px;padding:6px 10px;font-size:20px;font-variant-numeric:tabular-nums}#res li.me{background:#fff;color:#10241a;border-radius:6px}
+#res .n{width:22px}#res .dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #0005}#res .w{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#res button{padding:10px 20px;font-size:20px;background:#e4251b}#res #stop{background:#ffffff2e}.low #res li{padding:3px 10px;font-size:17px}.low #res h2{font-size:28px}
+[hidden]{display:none!important}
+.online #again{display:none!important}
 /* menu */
 #menu{position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,#0b1c11f2 0,#0b1c11e0 400px,#0b1c1100 620px);padding:calc(22px + var(--st)) 24px calc(16px + var(--sb)) calc(28px + var(--sl))}
 .race #menu{display:none}
@@ -90,6 +96,13 @@ h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 .pick small{display:block;font-size:13px;line-height:1.2;opacity:.75}
 .pick i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;box-shadow:0 0 0 1px #0005}
 #go{background:#e4251b;font-size:26px;padding:10px 36px;align-self:flex-start;position:sticky;bottom:0}
+#online input{font:inherit;font-size:18px;width:100%;margin-top:3px;padding:7px 10px;border:2px solid #fff6;border-radius:6px;background:#0006;color:#fff;user-select:text;-webkit-user-select:text}#online input:focus{outline:none;border-color:#ffd23a}
+#code{text-transform:uppercase;letter-spacing:.14em}#lob0{display:grid;gap:9px}#lob0>button{justify-self:start}.join{display:flex;gap:8px;align-items:flex-end}.join label{flex:1}
+#online button{background:#ffffff2e;padding:7px 14px;min-height:42px}#online #mk,#online #jn,#online #share{background:#fff;color:#10241a}#online .pick button{min-height:38px;padding:5px 11px;background:#ffffff1f}#online .pick button[aria-pressed=true]{background:#fff;color:#10241a}
+#lob1{display:grid;gap:9px;justify-items:start}.code{display:flex;gap:14px;align-items:center}#rc{font-size:40px;line-height:1;letter-spacing:.1em}#cnt{opacity:.75}
+#who{list-style:none;margin:0;padding:0;width:100%}#who li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:18px}#who i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #0005}#who span{opacity:.75;font-size:15px}
+.bots{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#nst{margin:7px 0 0;font-size:16px;color:#ffe08a}#nst:empty{display:none}
+button:disabled{cursor:default}.guest .pick button:disabled{opacity:.45}.guest .pick button:disabled[aria-pressed=true]{opacity:.85}#go:disabled{background:#4a5a50;font-size:19px}
 .only-touch,.only-tilt{display:none}.touch.tilt .only-tilt{display:grid}.touch .only-touch{display:grid}.touch .only-key{display:none}
 #cred{font:11px/1.4 system-ui;opacity:.65;margin:auto 0 0}
 @media (max-width:700px){.pick.maps{grid-template-columns:1fr 1fr}.pick.garage{grid-template-columns:repeat(3,minmax(0,1fr))}.maps button{font-size:16px}#menu{background:linear-gradient(#0b1c1100 0,#0b1c1100 24vh,#0b1c11ee 40vh) local;padding:calc(14px + var(--st)) 14px calc(12px + var(--sb))}
@@ -102,9 +115,15 @@ h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 <div class="tools"><button id="quit">Duraklat</button><button id="snd">Ses açık</button></div></div>
 <div id="pad"><div id="zone"><div id="wheel"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg><div id="knob"></div><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></div></div>
 <div id="pedals"><button data-k="h">El freni</button><button data-k="b">Fren</button><button data-k="g">Gaz</button></div></div>
+<div id="res" role="dialog" aria-label="Yarış sonuçları"><div><h2 id="resh">Sonuçlar</h2><ol id="resl"></ol><button id="back">Odaya dön</button><button id="stop">Beklemeden bitir</button></div></div>
 <div id="pause" role="dialog" aria-label="Oyun duraklatıldı"><div><h2>Duraklatıldı</h2><button id="resume">Devam et</button><button id="again">Yarışı baştan başlat</button><button id="leave">Menüye dön</button></div></div>
 </div>
 <div id="menu"><div><h1>Yarış</h1><p id="msg"></p>
+<div class="row"><span>Mod</span><div id="mode" class="pick"><button aria-pressed="true">Tek kişi</button><button aria-pressed="false">Online</button></div></div>
+<div id="online" class="row" hidden><span>Oda</span><div>
+<div id="lob0"><label>Adın<input id="nick" maxlength="12" autocomplete="nickname" autocapitalize="words" enterkeyhint="done"></label><button id="mk">Oda kur</button><div class="join"><label>Oda kodu<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></label><button id="jn">Katıl</button></div></div>
+<div id="lob1" hidden><div class="code"><b id="rc"></b><button id="share">Davet et</button></div><span id="cnt"></span><ul id="who"></ul><div class="bots"><span>Boş yerler</span><div id="bots" class="pick"><button>Bilgisayar</button><button>Boş kalsın</button></div></div><button id="out">Odadan çık</button></div>
+<p id="nst" role="status"></p></div></div>
 <div class="row"><span>Araba</span><div><div id="cars" class="pick garage"></div><p id="about" role="status"></p></div></div>
 <div class="row"><span>Pist</span><div id="tracks" class="pick maps"></div></div>
 <div class="row"><span>Saat</span><div id="time" class="pick"></div></div>

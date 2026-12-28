@@ -21,6 +21,16 @@ Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda
 
 Telefonda yarış yatay oynanır. Menüdeki Ekran seçeneğinden dikeye alınabilir. Direksiyon kaydırarak, düğmelerle ya da telefonu eğerek kullanılır (eğerek sürüş için sayfa https üzerinden açılmalı).
 
+## Online oynamak
+
+En fazla 6 kişi aynı yarışa girebilir; telefon ve bilgisayar birlikte oynar.
+
+1. Menüde **Online** seç, adını yaz, **Oda kur**'a bas.
+2. **Davet et** ile bağlantıyı ya da 5 harfli kodu gönder.
+3. Herkes katılınca odayı kuran yarışı başlatır.
+
+Cihazlar WebRTC ile doğrudan birbirine bağlanır, bu yüzden odadakiler birbirinin IP adresini teknik olarak görebilir. Buluşma için PeerJS'in ücretsiz genel sunucusu kullanılır. Odayı kuran sayfayı açık tutmalı, kapatırsa oda da kapanır. Ağ kodu `kaynak/net.js` içinde.
+
 ## Geliştirmek
 
 Oyun kodu `kaynak/game.js`, arayüz `kaynak/head.html` içinde. `index.html` elle düzenlenmez, şu komut onu yeniden üretir (Python 3 ve Node.js gerekir):
@@ -46,5 +56,6 @@ python3 build.py
 - Istanbul Park rotası: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), MIT. Lisans metni `UCUNCU-TARAF-LISANSLARI.md` içinde.
 - Diğer pist rotaları: [drjackyl/JRT-Trackmaps](https://github.com/drjackyl/JRT-Trackmaps), Unlicense.
 - [Three.js](https://threejs.org), MIT.
+- [PeerJS](https://peerjs.com), MIT.
 
 Pist adları sahiplerine aittir. Bu proje pistlerle veya araba markalarıyla bağlantılı değildir.
