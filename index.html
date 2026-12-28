@@ -48,6 +48,13 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 .low.race.touch #hud .tools{top:calc(110px + var(--st))}
 .low #map{width:96px}
 #hud .tools button{font-size:15px}
+/* tilt: thin steering gauge, one pedal under each thumb */
+.tilt #zone{pointer-events:none}
+.tilt #wheel{height:14px;border-radius:7px;border-width:1px}.tilt #wheel::before{top:0;bottom:0}.tilt #knob{width:22px;height:22px;margin:-11px}
+.tilt #pedals [data-k=h]{position:fixed;left:calc(16px + var(--sl));bottom:calc(44px + var(--sb));width:110px;height:96px}
+.tilt.autogas #pedals [data-k=b]{width:110px;height:96px}
+#note{left:50%;transform:translateX(-50%);top:calc(23% + 34px);width:min(340px,86%);padding:8px 14px!important;border-radius:6px;background:#0b1c11e6;text-align:center;font-size:18px;z-index:2}#note:empty{display:none}
+.port #note{top:calc(172px + var(--st) + var(--drop));padding:0 16px}
 #pause{position:fixed;inset:0;display:none;place-items:center;background:#0b1c11b8}
 .paused #pause{display:grid}.paused #pad{display:none!important}
 #pause>div{display:grid;gap:10px;width:min(300px,calc(80*var(--vw)))}
@@ -65,7 +72,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 #menu>div{max-width:440px;min-height:100%;display:flex;flex-direction:column;gap:12px}
 h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 #msg{margin:0;font-size:18px;max-width:42ch}
-.row{display:grid;grid-template-columns:76px 1fr;align-items:start;gap:8px}
+.row{display:grid;grid-template-columns:84px 1fr;align-items:start;gap:8px}
 .row>span{padding-top:9px;opacity:.75}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
 .pick.two{display:grid;grid-template-columns:1fr 1fr}
@@ -74,15 +81,15 @@ h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 .pick small{display:block;font-size:13px;line-height:1.2;opacity:.75}
 .pick i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;box-shadow:0 0 0 1px #0005}
 #go{background:#e4251b;font-size:26px;padding:10px 36px;align-self:flex-start;position:sticky;bottom:0}
-.only-touch{display:none}.touch .only-touch{display:grid}.touch .only-key{display:none}
+.only-touch,.only-tilt{display:none}.touch.tilt .only-tilt{display:grid}.touch .only-touch{display:grid}.touch .only-key{display:none}
 #cred{font:11px/1.4 system-ui;opacity:.65;margin:auto 0 0}
 @media (max-width:700px){#menu{background:linear-gradient(#0b1c1100 0,#0b1c1100 24vh,#0b1c11ee 40vh);padding:calc(14px + var(--st)) 14px calc(12px + var(--sb))}
- #menu>div{max-width:none}h1{font-size:44px;margin-bottom:22vh;text-shadow:0 2px 10px #0008}.row{grid-template-columns:62px 1fr}#go{align-self:stretch}}
+ #menu>div{max-width:none}h1{font-size:44px;margin-bottom:22vh;text-shadow:0 2px 10px #0008}.row{grid-template-columns:80px 1fr}#go{align-self:stretch}}
 @media (max-height:460px){h1{font-size:36px}#menu>div{gap:8px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&display=swap" rel="stylesheet"></head><body>
 <div id="stage"><canvas id="gl"></canvas>
-<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="turn">Telefonu sola, yan çevir</div>
+<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="note" role="status"></div><div id="turn">Telefonu sola, yan çevir</div>
 <div class="tools"><button id="quit">Duraklat</button><button id="snd">Ses açık</button></div></div>
 <div id="pad"><div id="zone"><div id="wheel"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg><div id="knob"></div><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></div></div>
 <div id="pedals"><button data-k="h">El freni</button><button data-k="b">Fren</button><button data-k="g">Gaz</button></div></div>
@@ -96,6 +103,7 @@ h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 <div class="row"><span>Rakipler</span><div id="diff" class="pick"></div></div>
 <div class="row only-touch"><span>Ekran</span><div id="scr" class="pick"></div></div>
 <div class="row only-touch"><span>Direksiyon</span><div id="steer" class="pick"></div></div>
+<div class="row only-tilt"><span>Hassasiyet</span><div id="sens" class="pick"></div></div>
 <div class="row only-touch"><span>Gaz</span><div id="gas" class="pick"></div></div>
 <button id="go">Yarışa başla</button>
 <p class="only-key" style="margin:0;opacity:.8">Ok tuşları veya WASD: sür. Space: el freni, drift için virajda bas. R: piste dön. M: ses. Esc veya P: duraklat.</p>
@@ -107,7 +115,7 @@ const $=id=>document.getElementById(id),T=THREE,R=Math.random,root=document.docu
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),lin=c=>new T.Color(c).convertSRGBToLinear();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('yaris-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('yaris-'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const touch=matchMedia('(pointer:coarse)').matches;root.classList.toggle('touch',touch);
-const opt=Object.assign({car:0,track:0,time:0,wx:0,diff:1,steer:0,gas:0,scr:0},store.get('ayar',{}));
+const opt=Object.assign({car:0,track:0,time:0,wx:0,diff:1,steer:0,gas:0,scr:0,sens:1},store.get('ayar',{}));
 let HW=7,runAt=[[],[]],kerbAt=[],kerb=0,limL=[],limR=[],racing=[],night=0,wet=0,state='load',t0=0,clock=0,world,trackNo=-1,N=1,P,LEN,STEP,TURNS,LAPS=1;
 
 // ---------- renderer ----------
@@ -306,11 +314,11 @@ const ghostMat=new T.MeshBasicMaterial({color:lin('#7fd8ff'),transparent:true,op
 function paint(){const order=[opt.car,...[0,1,2,3].filter(i=>i!==opt.car)];COLORS=order.map(i=>CARS[i].c);cars.forEach((c,k)=>c.paint.color.set(COLORS[k]).convertSRGBToLinear())}
 function load(){const nw=opt.time!==night||opt.wx!==wet||!scene.background;night=opt.time;wet=opt.wx;if(nw)sky();build(opt.track);mapInit();paint();cars[0].semi.visible=opt.car===4;cars[0].body.visible=opt.car!==4;stance(cars[0].wheels,opt.car===4?1:0);rain.visible=!!wet;rainU.a.value=night?.16:.32;cars.forEach(c=>c.lights.visible=!!(night||wet));loadBest();place();
 seen=slow=0;$('msg').textContent=best?`Bu pistteki en iyi turun ${fmt(best.t)}. Hayalet araban seni bekliyor.`:'Bu pistte henüz turun yok. İlk turun hayalet araban olacak.'}
-function choices(id,key,list){const bx=$(id);list.forEach((v,i)=>{const b=document.createElement('button');b.innerHTML=v;b.onclick=()=>{opt[key]=i;b.blur();[...bx.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));store.set('ayar',opt);modes();if(cars.length===4&&!['steer','gas','scr'].includes(key))load()};b.setAttribute('aria-pressed',i===opt[key]);bx.append(b)})}
+function choices(id,key,list){const bx=$(id);list.forEach((v,i)=>{const b=document.createElement('button');b.innerHTML=v;b.onclick=()=>{opt[key]=i;b.blur();[...bx.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));store.set('ayar',opt);modes();if(key==='steer')tiltAsk();if(cars.length===4&&!['steer','gas','scr','sens'].includes(key))load()};b.setAttribute('aria-pressed',i===opt[key]);bx.append(b)})}
 choices('cars','car',CARS.map(c=>`<i style="background:${c.c}"></i>${c.n}<small>${c.d}, ${Math.round(c.top*3.6)} km/sa</small>`));
 choices('tracks','track',TRACKS.map(t=>`${t.name}<small>${String(t.km).replace('.',',')} km, ${t.laps} tur</small>`));
-choices('time','time',['Gündüz','Gece']);choices('wx','wx',['Açık','Yağmur']);choices('diff','diff',DIFF.map(d=>d.n));choices('steer','steer',['Kaydırarak','Düğmelerle']);choices('gas','gas',['Otomatik','Elle']);choices('scr','scr',['Yatay','Dikey']);
-function modes(){root.classList.toggle('keysteer',opt.steer===1);root.classList.toggle('autogas',opt.gas===0)}modes();
+choices('time','time',['Gündüz','Gece']);choices('wx','wx',['Açık','Yağmur']);choices('diff','diff',DIFF.map(d=>d.n));choices('steer','steer',['Kaydırarak','Düğmelerle','Eğerek']);choices('sens','sens',['Az','Orta','Çok']);choices('gas','gas',['Otomatik','Elle']);choices('scr','scr',['Yatay','Dikey']);
+function modes(){root.classList.toggle('keysteer',opt.steer===1);root.classList.toggle('tilt',opt.steer===2);root.classList.toggle('autogas',opt.gas===0)}modes();
 function place(){cars.forEach((c,k)=>{const slot=k?k-1:3,i=(N-8-slot*6)%N,off=slot%2?3:-3,p=P[i].clone().addScaledVector(side(i),off),t=tan(i);Object.assign(c,{x:p.x,z:p.z,h:Math.atan2(t.x,t.z),v:0,lat:0,yr:0,s:0,drift:false,i,d:i-N,off,done:0});c.steer=0;draw(c,0,0)});ghost.visible=false}
 function nearest(c){let b=c.i,bd=1e9;for(let k=-20;k<=20;k++){const j=(c.i+k+N)%N,d=(P[j].x-c.x)**2+(P[j].z-c.z)**2;if(d<bd){bd=d;b=j}}let m=b-c.i;if(m>N/2)m-=N;if(m<-N/2)m+=N;c.d+=m;c.i=b}
 function sway(c,dt){const q=c.sw||(c.sw={p:0,pv:0,r:0,rv:0,y:0,v:0,h:0,a:0,w:0});if(dt<=0){Object.assign(q,{p:0,pv:0,r:0,rv:0,y:0,v:c.v,h:c.h,a:0,w:0})}else{
@@ -352,7 +360,7 @@ const near=ghost.position.distanceTo(cars[0].o.position);ghostMat.opacity=near<5
 const di=((me.d%N)+N)%N;while(gp<n-1&&s[gp*4+3]<di)gp++;if(t>2)delta=t-gp/10}
 
 // ---------- start, finish, input ----------
-function start(){if(state!=='menu')return;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();size();if(rot)t0=-5;landscape()}
+function start(){if(state!=='menu')return;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();size();if(rot)t0=-5;tiltAsk();landscape()}
 // Android can turn the screen itself; elsewhere the turned stage does the job
 function landscape(){if(!touch||opt.scr!==0||!screen.orientation||!screen.orientation.lock)return;try{const go=()=>screen.orientation.lock('landscape').catch(()=>{});if(document.fullscreenElement)go();else if(root.requestFullscreen)root.requestFullscreen({navigationUI:'hide'}).then(go).catch(()=>{})}catch(e){}}
 function toMenu(msg){unpause();state='menu';root.classList.remove('race');try{screen.orientation.unlock()}catch(e){}size();ghost.visible=false;for(const k in keys)keys[k]=0;if(msg)$('msg').textContent=msg}
@@ -371,10 +379,20 @@ if(state!=='race')return;if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault
 addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;steerAxis=0});
 // touch: the whole lower left is the steering area, the thumb can land anywhere in it
 let steerAxis=0,sid=null,sx0=0;const zone=$('zone'),wheel=$('wheel'),knob=$('knob');
-function steerTo(v){steerAxis=v;knob.style.transform=`translateX(${-v*(wheel.clientWidth/2-38)}px)`;wheel.classList.toggle('l',v>0);wheel.classList.toggle('r',v<0)}
+function steerTo(v){steerAxis=v;knob.style.transform=`translateX(${-v*(wheel.clientWidth/2-(opt.steer===2?14:38))}px)`;wheel.classList.toggle('l',v>0);wheel.classList.toggle('r',v<0)}
+// tilt: the phone is the wheel. Only gravity is used, so it does not matter how far back it is held
+let tiltDeg=null,tiltZero=0,tiltOn=false,noteT=0;
+function note(t){$('note').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>$('note').textContent='',5000)}
+function onTilt(e){if(e.beta===null||e.gamma===null)return;const b=e.beta*Math.PI/180,c=e.gamma*Math.PI/180,x=-Math.cos(b)*Math.sin(c),y=Math.sin(b);
+const a=((screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:window.orientation||0)+(rot?90:0)+360)%360,side=a===90?-y:a===180?-x:a===270?y:x,d=Math.asin(clamp(-side,-1,1))*180/Math.PI;tiltDeg=tiltDeg===null?d:tiltDeg+(d-tiltDeg)*.45}
+function tiltFail(t){opt.steer=0;modes();[...$('steer').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===0));if(state==='race')note(t);else $('msg').textContent=t}
+// iPhones ask for permission, and only straight after a tap
+function tiltAsk(){if(!touch||opt.steer!==2||tiltOn)return;const D=window.DeviceOrientationEvent,no='Telefon hareket sensörüne izin vermedi. Kaydırarak sürüyorsun.',on=t=>{tiltOn=true;addEventListener('deviceorientation',onTilt);setTimeout(()=>{if(tiltDeg===null){tiltOn=false;removeEventListener('deviceorientation',onTilt);if(opt.steer===2)tiltFail(t||'Hareket sensöründen veri gelmiyor. Kaydırarak sürüyorsun.')}},2500)};
+if(!D)return tiltFail(no);if(D.requestPermission)D.requestPermission().then(q=>on(q==='granted'?'':no)).catch(()=>on(no));else on()}
+function tiltSteer(){if(!touch||opt.steer!==2||tiltDeg===null)return;if(t0<=0)tiltZero=clamp(tiltDeg,-12,12);const d=tiltDeg-tiltZero,v=clamp((Math.abs(d)-1.5)/([32,24,17][opt.sens]-1.5),0,1);steerTo(-Math.sign(d)*Math.pow(v,1.2))}
 const along=e=>rot?e.clientY:e.clientX; // position along the game's own left-right axis
 function steerMove(e){if(e.pointerId!==sid)return;e.preventDefault();const x=along(e);if(opt.steer===1){const r=wheel.getBoundingClientRect();steerTo(x<(rot?r.top+r.height/2:r.left+r.width/2)?1:-1)}else{const d=clamp((x-sx0)/58,-1,1);if(Math.abs(x-sx0)>58)sx0=x-Math.sign(d)*58;steerTo(-Math.sign(d)*Math.pow(Math.abs(d),1.35))}}
-zone.addEventListener('pointerdown',e=>{if(sid!==null)return;sid=e.pointerId;sx0=along(e);try{zone.setPointerCapture(sid)}catch(x){}steerMove(e)});zone.addEventListener('pointermove',steerMove);
+zone.addEventListener('pointerdown',e=>{if(sid!==null||opt.steer===2)return;sid=e.pointerId;sx0=along(e);try{zone.setPointerCapture(sid)}catch(x){}steerMove(e)});zone.addEventListener('pointermove',steerMove);
 for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;steerTo(0)}});
 document.querySelectorAll('#pedals button').forEach(b=>{const set=v=>{keys[b.dataset.k]=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}set(1)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>set(0))});
 document.addEventListener('touchmove',e=>{if(state==='race')e.preventDefault()},{passive:false});for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
@@ -466,7 +484,7 @@ for(let w=0;w<2;w++){const a=w?-.85:.85,rx=me.x-s*1.35+k*a,rz=me.z-k*1.35-s*a;co
 function spray(c,dt){if(!wet||c.v<14)return;const s=Math.sin(c.h),k=Math.cos(c.h),far=(c.x-cam.position.x)**2+(c.z-cam.position.z)**2;if(far>14000)return;for(let w=0;w<2;w++)if(R()<dt*c.v*.75){const a=w?-.9:.9;emit(c.x-s*1.9+k*a,.2,c.z-k*1.9-s*a,s*c.v*.45+R()*2-1,1.2+R()*2.2,k*c.v*.45+R()*2-1,.45+R()*.4,.4,2.4,.3)}}
 function rivals(dt){const D=DIFF[opt.diff],W_=wet?.93:1;cars.slice(1).forEach((c,k)=>{const a=tan(c.i),b=tan(c.i+6),turn=Math.max(a.angleTo(b),b.angleTo(tan(c.i+15))),max=Math.max(17,([74,71,68][k]*D.v-turn*42*D.b)*W_);c.v+=clamp(max-c.v,-30*dt,(D.a-k)*(1-c.v/110)*dt);
 c.d+=c.v*dt/STEP;const f=((c.d%N)+N)%N,i=f|0,j=(i+1)%N,u=f-i,s=side(i),go=clamp((t0-2)/6,0,1),lane=c.lane=clamp(c.off*(1-go)+((racing[i]+(racing[j]-racing[i])*u)*.9+(k-1)*1.1+Math.sin(c.d*.012+k*2)*.6)*go,-HW+1.4,HW-1.4);c.i=i;c.x=P[i].x+(P[j].x-P[i].x)*u+s.x*lane;c.z=P[i].z+(P[j].z-P[i].z)*u+s.z*lane;const t=tan(i),t2=tan(i+1);c.h=Math.atan2(t.x+(t2.x-t.x)*u,t.z+(t2.z-t.z)*u);draw(c,dt,0);spray(c,dt)})}
-function step(dt){const me=cars[0];if(!me)return;let st=0;const gasOn=state==='race'&&!!(keys.g||(touch&&opt.gas===0&&!keys.b));
+function step(dt){const me=cars[0];if(!me)return;let st=0;if(state==='race')tiltSteer();const gasOn=state==='race'&&!!(keys.g||(touch&&opt.gas===0&&!keys.b));
 if(state==='race'){t0+=dt;if(t0>0){st=player(me,dt,gasOn);rivals(dt);spray(me,dt);
 for(const c of cars.slice(1)){// car-sized boxes: nose to tail matches speeds, side by side pushes apart
 const s=Math.sin(c.h),k=Math.cos(c.h),dx=me.x-c.x,dz=me.z-c.z,al=dx*s+dz*k,ac_=dx*k-dz*s,pa=4.5-Math.abs(al),pw=2.02-Math.abs(ac_);if(pa>0&&pw>0){if(pw<pa*.6||Math.abs(al)<2){const q=Math.sign(ac_||1)*pw;me.x+=k*q*.5;me.z-=s*q*.5;me.v*=1-.3*dt;if(pw>.06)shake=Math.max(shake,.3)}else if(al<0){shake=Math.max(shake,clamp((me.v-c.v)/14,0,.8));me.v=Math.min(me.v,Math.max(0,c.v-1));me.x-=s*pa*.5;me.z-=k*pa*.5}else{c.v=Math.min(c.v,Math.max(4,me.v-2))}}}

@@ -48,6 +48,13 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 .low.race.touch #hud .tools{top:calc(110px + var(--st))}
 .low #map{width:96px}
 #hud .tools button{font-size:15px}
+/* tilt: thin steering gauge, one pedal under each thumb */
+.tilt #zone{pointer-events:none}
+.tilt #wheel{height:14px;border-radius:7px;border-width:1px}.tilt #wheel::before{top:0;bottom:0}.tilt #knob{width:22px;height:22px;margin:-11px}
+.tilt #pedals [data-k=h]{position:fixed;left:calc(16px + var(--sl));bottom:calc(44px + var(--sb));width:110px;height:96px}
+.tilt.autogas #pedals [data-k=b]{width:110px;height:96px}
+#note{left:50%;transform:translateX(-50%);top:calc(23% + 34px);width:min(340px,86%);padding:8px 14px!important;border-radius:6px;background:#0b1c11e6;text-align:center;font-size:18px;z-index:2}#note:empty{display:none}
+.port #note{top:calc(172px + var(--st) + var(--drop));padding:0 16px}
 #pause{position:fixed;inset:0;display:none;place-items:center;background:#0b1c11b8}
 .paused #pause{display:grid}.paused #pad{display:none!important}
 #pause>div{display:grid;gap:10px;width:min(300px,calc(80*var(--vw)))}
@@ -65,7 +72,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 #menu>div{max-width:440px;min-height:100%;display:flex;flex-direction:column;gap:12px}
 h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 #msg{margin:0;font-size:18px;max-width:42ch}
-.row{display:grid;grid-template-columns:76px 1fr;align-items:start;gap:8px}
+.row{display:grid;grid-template-columns:84px 1fr;align-items:start;gap:8px}
 .row>span{padding-top:9px;opacity:.75}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
 .pick.two{display:grid;grid-template-columns:1fr 1fr}
@@ -74,15 +81,15 @@ h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 .pick small{display:block;font-size:13px;line-height:1.2;opacity:.75}
 .pick i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;box-shadow:0 0 0 1px #0005}
 #go{background:#e4251b;font-size:26px;padding:10px 36px;align-self:flex-start;position:sticky;bottom:0}
-.only-touch{display:none}.touch .only-touch{display:grid}.touch .only-key{display:none}
+.only-touch,.only-tilt{display:none}.touch.tilt .only-tilt{display:grid}.touch .only-touch{display:grid}.touch .only-key{display:none}
 #cred{font:11px/1.4 system-ui;opacity:.65;margin:auto 0 0}
 @media (max-width:700px){#menu{background:linear-gradient(#0b1c1100 0,#0b1c1100 24vh,#0b1c11ee 40vh);padding:calc(14px + var(--st)) 14px calc(12px + var(--sb))}
- #menu>div{max-width:none}h1{font-size:44px;margin-bottom:22vh;text-shadow:0 2px 10px #0008}.row{grid-template-columns:62px 1fr}#go{align-self:stretch}}
+ #menu>div{max-width:none}h1{font-size:44px;margin-bottom:22vh;text-shadow:0 2px 10px #0008}.row{grid-template-columns:80px 1fr}#go{align-self:stretch}}
 @media (max-height:460px){h1{font-size:36px}#menu>div{gap:8px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&display=swap" rel="stylesheet"></head><body>
 <div id="stage"><canvas id="gl"></canvas>
-<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="turn">Telefonu sola, yan çevir</div>
+<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="note" role="status"></div><div id="turn">Telefonu sola, yan çevir</div>
 <div class="tools"><button id="quit">Duraklat</button><button id="snd">Ses açık</button></div></div>
 <div id="pad"><div id="zone"><div id="wheel"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg><div id="knob"></div><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></div></div>
 <div id="pedals"><button data-k="h">El freni</button><button data-k="b">Fren</button><button data-k="g">Gaz</button></div></div>
@@ -96,6 +103,7 @@ h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 <div class="row"><span>Rakipler</span><div id="diff" class="pick"></div></div>
 <div class="row only-touch"><span>Ekran</span><div id="scr" class="pick"></div></div>
 <div class="row only-touch"><span>Direksiyon</span><div id="steer" class="pick"></div></div>
+<div class="row only-tilt"><span>Hassasiyet</span><div id="sens" class="pick"></div></div>
 <div class="row only-touch"><span>Gaz</span><div id="gas" class="pick"></div></div>
 <button id="go">Yarışa başla</button>
 <p class="only-key" style="margin:0;opacity:.8">Ok tuşları veya WASD: sür. Space: el freni, drift için virajda bas. R: piste dön. M: ses. Esc veya P: duraklat.</p>

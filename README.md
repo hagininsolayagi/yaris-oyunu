@@ -19,7 +19,7 @@ Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda
 | M | Sesi aç, kapat |
 | Esc veya P | Duraklat |
 
-Telefonda yarış yatay oynanır. Menüdeki Ekran seçeneğinden dikeye alınabilir.
+Telefonda yarış yatay oynanır. Menüdeki Ekran seçeneğinden dikeye alınabilir. Direksiyon kaydırarak, düğmelerle ya da telefonu eğerek kullanılır (eğerek sürüş için sayfa https üzerinden açılmalı).
 
 ## Geliştirmek
 
