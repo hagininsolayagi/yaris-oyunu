@@ -47,6 +47,7 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 .low #count{font-size:110px;line-height:1;padding-bottom:0}
 .low.race.touch #hud .tools{top:calc(110px + var(--st))}
 .low #map{width:96px}
+.low.touch #dash{width:176px;bottom:calc(8px + var(--sb))}
 #hud .tools button{font-size:15px}
 /* tilt: thin steering gauge, one pedal under each thumb */
 .tilt #zone{pointer-events:none}
@@ -465,7 +466,7 @@ refU.uRefM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(refCam.proj
 const hide=[...flat,skid,puff,rain,...cars.map(c=>c.lights.getObjectByName('pool'))],v=hide.map(o=>o.visible),sh=ren.shadowMap.autoUpdate;hide.forEach(o=>o.visible=false);ren.shadowMap.autoUpdate=false;ren.setRenderTarget(refRT);ren.render(scene,refCam);ren.setRenderTarget(null);hide.forEach((o,i)=>o.visible=v[i]);ren.shadowMap.autoUpdate=sh}
 
 // ---------- simulation ----------
-const camPos=new V3(0,5,-40);let camH=0,slip=0;
+const camPos=new V3(0,5,-40);let camH=0,slip=0;const carWas=new V3();
 // what a tyre stands on, and what that does to the car
 const SURF={road:{grip:1,drag:0,free:99},tar:{grip:.93,drag:.1,free:14},grass:{grip:.62,drag:.32,free:14},gravel:{grip:.5,drag:1,free:9}};let ground2=['road','road'],shake=0,wallT=0;
 function surfAt(x,z,i){const s=side(i),o=(x-P[i].x)*s.x+(z-P[i].z)*s.z,a=Math.abs(o);if(a<HW+(kerbAt[i]?1.1:.1))return'road';const t=runAt[o>0?1:0][i];return t==='gravel'&&a<HW+2.3?'grass':t}
@@ -473,7 +474,7 @@ function dirt(me,dt,w,rx,rz,vx,vz){const g=ground2[w];if(me.v<4||(g!=='grass'&&g
 if(g==='gravel'){if(R()<dt*46*f*slide)emit(rx,.2,rz,vx*.3+R()*2-1,.8+R()*1.6,vz*.3+R()*2-1,wet?.5:1.2+R()*.9,.7,wet?1.8:4.6,wet?.3:.42,[1.02,.9,.7]);if(R()<dt*60*f)emit(rx,.1,rz,vx*.55+R()*3-1.5,2+R()*2.6,vz*.55+R()*3-1.5,.55,.16,.12,1,[.62,.55,.44],9)}
 else{if(!wet&&R()<dt*16*f*slide)emit(rx,.15,rz,vx*.3+R()-.5,.5+R()*.8,vz*.3+R()-.5,.8+R()*.5,.5,2.6,.2,[.8,.72,.52]);if(R()<dt*46*f*slide)emit(rx,.1,rz,vx*.5+R()*3-1.5,2+R()*2.4,vz*.5+R()*3-1.5,.55,.2,.14,1,R()<.5?[.24,.34,.12]:[.3,.22,.13],9)}}
 function player(me,dt,gasOn){ground2=[.85,-.85].map(a=>surfAt(me.x+Math.cos(me.h)*a,me.z-Math.sin(me.h)*a,me.i));const mix=k=>(SURF[ground2[0]][k]+SURF[ground2[1]][k])/2,sg=mix('grip')*(wet&&ground2.some(q=>q==='grass')?.8:1),c=CARS[opt.car],gr=(wet?.86:1)*sg,inp=clamp((keys.l?1:0)-(keys.r?1:0)+steerAxis,-1,1),hb=!!keys.h;
-const rate=(Math.abs(inp)<Math.abs(me.s)||inp*me.s<0?8:4.2)*dt;me.s+=clamp(inp-me.s,-rate,rate);
+const rate=(Math.abs(inp)<Math.abs(me.s)||inp*me.s<0?(touch?11:8):touch&&opt.steer!==1?9:4.2)*dt;me.s+=clamp(inp-me.s,-rate,rate);
 const want=me.s*Math.min(me.v/12,1)*c.g*gr/(1+me.v/45)*(hb?1.5:me.drift?1.25:1);me.yr+=(want-me.yr)*Math.min(1,dt*(me.drift?5:11));
 // the car turns, its momentum keeps going; tyres pull the two back together
 const vx=Math.sin(me.h)*me.v+Math.cos(me.h)*me.lat,vz=Math.cos(me.h)*me.v-Math.sin(me.h)*me.lat;me.h+=me.yr*dt;const s=Math.sin(me.h),k=Math.cos(me.h);me.v=vx*s+vz*k;me.lat=vx*k-vz*s;
@@ -498,11 +499,13 @@ particles(dt);draw(me,dt,st);
 me.lights.children.forEach(o=>{if(o.name==='tail')o.material.opacity=keys.b||keys.h?1:.55});
 const dir=me.v>3?Math.atan2(me.lat,me.v):0;camH=me.h+(camH=wrap(camH-me.h)+(dir*.55-wrap(camH-me.h))*Math.min(1,dt*6));
 const f=new V3(Math.sin(camH),0,Math.cos(camH)),want=me.o.position.clone();
-if(state==='menu'){const a=performance.now()/4000;want.x+=Math.sin(a)*7;want.y=2;want.z+=Math.cos(a)*7}else{want.addScaledVector(f,W<H?-8.5:-7.5);want.y=2.8}
-if(camPos.distanceTo(want)>60)camPos.copy(want);camPos.lerp(want,1-Math.exp(-(state==='menu'?4:9)*dt));cam.position.copy(camPos);cam.lookAt(state==='menu'?me.o.position.clone().setY(.7):me.o.position.clone().addScaledVector(f,6).setY(.8));
+if(state==='menu'){const a=performance.now()/4000;want.x+=Math.sin(a)*7;want.y=2;want.z+=Math.cos(a)*7}else{const pull=Math.pow(clamp(me.v/92,0,1),1.5);want.addScaledVector(f,-((W<H?8.3:touch?6.9:7.3)+pull*(touch?.35:.9)));want.y=touch?2.6:2.75}
+// the camera rides along with the car, so only turning is smoothed and speed cannot leave it behind
+const mv=me.o.position.clone().sub(carWas);carWas.copy(me.o.position);if(state==='race'&&mv.length()<20)camPos.add(mv);
+if(camPos.distanceTo(want)>60)camPos.copy(want);camPos.lerp(want,1-Math.exp(-(state==='menu'?4:9)*dt));cam.position.copy(camPos);cam.lookAt(state==='menu'?me.o.position.clone().setY(.7):me.o.position.clone().addScaledVector(f,6).setY(H<=460?.1:.8));
 // speed widens the view; kerbs, rough ground and knocks shake it
-const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,race=state==='race',fov=(W<H?78:62)+(race?11*Math.pow(clamp(me.v/92,0,1),1.7):0);if(Math.abs(cam.fov-fov)>.02){cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}
-shake=race?Math.max(0,shake-dt*1.9):0;if(race&&t0>0&&!calm){const sp=clamp(me.v/45,0,1),rough=ground2.reduce((q,k)=>q+(k==='gravel'?.5:k==='grass'?.32:0),0),m=shake*shake*.5+(kerb*.034+rough*.045)*sp+Math.pow(clamp(me.v/92,0,1),4)*.007;cam.position.x+=(R()-.5)*m;cam.position.y+=(R()-.5)*m;cam.position.z+=(R()-.5)*m;cam.rotateZ((R()-.5)*m*.12)}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,race=state==='race',fov=(W<H?78:62)+(race?(touch?4:8)*Math.pow(clamp(me.v/92,0,1),1.7):0);if(Math.abs(cam.fov-fov)>.02){cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix()}
+shake=race?Math.max(0,shake-dt*1.9):0;if(race&&t0>0&&!calm){const sp=clamp(me.v/45,0,1),rough=ground2.reduce((q,k)=>q+(k==='gravel'?.5:k==='grass'?.32:0),0),m=shake*shake*.5+(kerb*.034+rough*.045)*sp+Math.pow(clamp(me.v/92,0,1),4)*(touch?.003:.007);cam.position.x+=(R()-.5)*m;cam.position.y+=(R()-.5)*m;cam.position.z+=(R()-.5)*m;cam.rotateZ((R()-.5)*m*.12)}
 flames(me,dt);
 // menu: keep the car clear of the option panel
 if(state==='menu'){if(W>700)cam.setViewOffset(W,H,-Math.min(230,W*.2),0,W,H);else cam.setViewOffset(W,H,0,H*.3,W,H)}else if(cam.view&&cam.view.enabled)cam.clearViewOffset();
