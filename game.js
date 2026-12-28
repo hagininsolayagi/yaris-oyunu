@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id),T=THREE,R=Math.random,root=document.docu
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),lin=c=>new T.Color(c).convertSRGBToLinear();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('yaris-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('yaris-'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const touch=matchMedia('(pointer:coarse)').matches;root.classList.toggle('touch',touch);
-const opt=Object.assign({car:0,track:0,time:0,wx:0,diff:1,steer:0,gas:0},store.get('ayar',{}));
+const opt=Object.assign({car:0,track:0,time:0,wx:0,diff:1,steer:0,gas:0,scr:0},store.get('ayar',{}));
 let HW=7,runAt=[[],[]],kerbAt=[],kerb=0,limL=[],limR=[],racing=[],night=0,wet=0,state='load',t0=0,clock=0,world,trackNo=-1,N=1,P,LEN,STEP,TURNS,LAPS=1;
 
 // ---------- renderer ----------
@@ -10,8 +10,9 @@ const ren=new T.WebGLRenderer({antialias:true,canvas:$('gl')});ren.outputEncodin
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(65,1,.4,4500);scene.fog=new T.Fog(0xb9cbe0,150,800);
 // quality steps down by itself when the frame rate is low
 const Q=[{pr:1.5,refl:.5,far:450},{pr:1.1,refl:.3,far:220},{pr:.8,refl:0,far:0}];let q=touch?1:0,slow=0,seen=0;
-let W=1,H=1;
-function size(){W=innerWidth;H=innerHeight;ren.setPixelRatio(Math.min(devicePixelRatio||1,Q[q].pr));ren.setSize(W,H);cam.aspect=W/H;cam.fov=W<H?78:62;cam.updateProjectionMatrix();if(Q[q].refl)refRT.setSize(Math.round(W*Q[q].refl),Math.round(H*Q[q].refl));mirrorLayout()}
+let W=1,H=1,rot=false;
+function size(){const w=innerWidth,h=innerHeight;rot=touch&&opt.scr===0&&state==='race'&&h>w;W=rot?h:w;H=rot?w:h;root.style.setProperty('--vw',W/100+'px');root.style.setProperty('--vh',H/100+'px');root.style.setProperty('--fix',`calc(${w}px - 100vw)`);
+root.classList.toggle('rot',rot);root.classList.toggle('port',W<H&&W<=700);root.classList.toggle('low',H<=460);ren.setPixelRatio(Math.min(devicePixelRatio||1,Q[q].pr));ren.setSize(W,H);cam.aspect=W/H;cam.fov=W<H?78:62;cam.updateProjectionMatrix();if(Q[q].refl)refRT.setSize(Math.round(W*Q[q].refl),Math.round(H*Q[q].refl));mirrorLayout()}
 function adapt(ms){if(state!=='race'||t0<0||ms>200)return;seen++;if(ms>30)slow++;if(seen>=120){if(slow>70&&q<2){q++;size()}seen=slow=0}}
 
 // ---------- sky and light ----------
@@ -200,10 +201,10 @@ const ghostMat=new T.MeshBasicMaterial({color:lin('#7fd8ff'),transparent:true,op
 function paint(){const order=[opt.car,...[0,1,2,3].filter(i=>i!==opt.car)];COLORS=order.map(i=>CARS[i].c);cars.forEach((c,k)=>c.paint.color.set(COLORS[k]).convertSRGBToLinear())}
 function load(){const nw=opt.time!==night||opt.wx!==wet||!scene.background;night=opt.time;wet=opt.wx;if(nw)sky();build(opt.track);mapInit();paint();cars[0].semi.visible=opt.car===4;cars[0].body.visible=opt.car!==4;stance(cars[0].wheels,opt.car===4?1:0);rain.visible=!!wet;rainU.a.value=night?.16:.32;cars.forEach(c=>c.lights.visible=!!(night||wet));loadBest();place();
 seen=slow=0;$('msg').textContent=best?`Bu pistteki en iyi turun ${fmt(best.t)}. Hayalet araban seni bekliyor.`:'Bu pistte henüz turun yok. İlk turun hayalet araban olacak.'}
-function choices(id,key,list){const bx=$(id);list.forEach((v,i)=>{const b=document.createElement('button');b.innerHTML=v;b.onclick=()=>{opt[key]=i;b.blur();[...bx.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));store.set('ayar',opt);modes();if(cars.length===4&&key!=='steer'&&key!=='gas')load()};b.setAttribute('aria-pressed',i===opt[key]);bx.append(b)})}
+function choices(id,key,list){const bx=$(id);list.forEach((v,i)=>{const b=document.createElement('button');b.innerHTML=v;b.onclick=()=>{opt[key]=i;b.blur();[...bx.children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));store.set('ayar',opt);modes();if(cars.length===4&&!['steer','gas','scr'].includes(key))load()};b.setAttribute('aria-pressed',i===opt[key]);bx.append(b)})}
 choices('cars','car',CARS.map(c=>`<i style="background:${c.c}"></i>${c.n}<small>${c.d}, ${Math.round(c.top*3.6)} km/sa</small>`));
 choices('tracks','track',TRACKS.map(t=>`${t.name}<small>${String(t.km).replace('.',',')} km, ${t.laps} tur</small>`));
-choices('time','time',['Gündüz','Gece']);choices('wx','wx',['Açık','Yağmur']);choices('diff','diff',DIFF.map(d=>d.n));choices('steer','steer',['Kaydırarak','Düğmelerle']);choices('gas','gas',['Otomatik','Elle']);
+choices('time','time',['Gündüz','Gece']);choices('wx','wx',['Açık','Yağmur']);choices('diff','diff',DIFF.map(d=>d.n));choices('steer','steer',['Kaydırarak','Düğmelerle']);choices('gas','gas',['Otomatik','Elle']);choices('scr','scr',['Yatay','Dikey']);
 function modes(){root.classList.toggle('keysteer',opt.steer===1);root.classList.toggle('autogas',opt.gas===0)}modes();
 function place(){cars.forEach((c,k)=>{const slot=k?k-1:3,i=(N-8-slot*6)%N,off=slot%2?3:-3,p=P[i].clone().addScaledVector(side(i),off),t=tan(i);Object.assign(c,{x:p.x,z:p.z,h:Math.atan2(t.x,t.z),v:0,lat:0,yr:0,s:0,drift:false,i,d:i-N,off,done:0});c.steer=0;draw(c,0,0)});ghost.visible=false}
 function nearest(c){let b=c.i,bd=1e9;for(let k=-20;k<=20;k++){const j=(c.i+k+N)%N,d=(P[j].x-c.x)**2+(P[j].z-c.z)**2;if(d<bd){bd=d;b=j}}let m=b-c.i;if(m>N/2)m-=N;if(m<-N/2)m+=N;c.d+=m;c.i=b}
@@ -246,8 +247,10 @@ const near=ghost.position.distanceTo(cars[0].o.position);ghostMat.opacity=near<5
 const di=((me.d%N)+N)%N;while(gp<n-1&&s[gp*4+3]<di)gp++;if(t>2)delta=t-gp/10}
 
 // ---------- start, finish, input ----------
-function start(){if(state!=='menu')return;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();mirrorLayout()}
-function toMenu(msg){unpause();state='menu';root.classList.remove('race');ghost.visible=false;for(const k in keys)keys[k]=0;if(msg)$('msg').textContent=msg}
+function start(){if(state!=='menu')return;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();size();if(rot)t0=-5;landscape()}
+// Android can turn the screen itself; elsewhere the turned stage does the job
+function landscape(){if(!touch||opt.scr!==0||!screen.orientation||!screen.orientation.lock)return;try{const go=()=>screen.orientation.lock('landscape').catch(()=>{});if(document.fullscreenElement)go();else if(root.requestFullscreen)root.requestFullscreen({navigationUI:'hide'}).then(go).catch(()=>{})}catch(e){}}
+function toMenu(msg){unpause();state='menu';root.classList.remove('race');try{screen.orientation.unlock()}catch(e){}size();ghost.visible=false;for(const k in keys)keys[k]=0;if(msg)$('msg').textContent=msg}
 $('go').onclick=start;
 // ---------- pause: 0 running, 1 paused, 2 counting back in ----------
 let paused=0,backIn=0;
@@ -255,7 +258,7 @@ function pause(){if(state!=='race'||paused===1)return;paused=1;for(const k in ke
 function resume(){if(paused!==1)return;paused=2;backIn=2;root.classList.remove('paused');document.activeElement&&document.activeElement.blur()}
 function unpause(){paused=0;root.classList.remove('paused');if(ac&&!document.hidden)ac.resume()}
 $('quit').onclick=()=>{$('quit').blur();pause()};$('resume').onclick=resume;$('again').onclick=()=>{toMenu();start()};$('leave').onclick=()=>toMenu('Yarıştan çıktın. Hazır olunca yeniden başla.');
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});addEventListener('blur',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});if(!touch)addEventListener('blur',pause);
 const map={ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'h',ShiftLeft:'h'};
 function rescue(){const c=cars[0],t=tan(c.i);c.x=P[c.i].x;c.z=P[c.i].z;c.h=Math.atan2(t.x,t.z);c.v=c.lat=c.yr=c.s=0;c.drift=false;last=[null,null];sway(c,0)}
 addEventListener('keydown',e=>{if(e.code==='Space'&&state==='menu'){e.preventDefault();if(!e.repeat){start();return}}
@@ -264,8 +267,9 @@ addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=0});addEventListen
 // touch: the whole lower left is the steering area, the thumb can land anywhere in it
 let steerAxis=0,sid=null,sx0=0;const zone=$('zone'),wheel=$('wheel'),knob=$('knob');
 function steerTo(v){steerAxis=v;knob.style.transform=`translateX(${-v*(wheel.clientWidth/2-38)}px)`;wheel.classList.toggle('l',v>0);wheel.classList.toggle('r',v<0)}
-function steerMove(e){if(e.pointerId!==sid)return;e.preventDefault();if(opt.steer===1){const r=wheel.getBoundingClientRect();steerTo(e.clientX<r.left+r.width/2?1:-1)}else{const d=clamp((e.clientX-sx0)/58,-1,1);if(Math.abs(e.clientX-sx0)>58)sx0=e.clientX-Math.sign(d)*58;steerTo(-Math.sign(d)*Math.pow(Math.abs(d),1.35))}}
-zone.addEventListener('pointerdown',e=>{if(sid!==null)return;sid=e.pointerId;sx0=e.clientX;try{zone.setPointerCapture(sid)}catch(x){}steerMove(e)});zone.addEventListener('pointermove',steerMove);
+const along=e=>rot?e.clientY:e.clientX; // position along the game's own left-right axis
+function steerMove(e){if(e.pointerId!==sid)return;e.preventDefault();const x=along(e);if(opt.steer===1){const r=wheel.getBoundingClientRect();steerTo(x<(rot?r.top+r.height/2:r.left+r.width/2)?1:-1)}else{const d=clamp((x-sx0)/58,-1,1);if(Math.abs(x-sx0)>58)sx0=x-Math.sign(d)*58;steerTo(-Math.sign(d)*Math.pow(Math.abs(d),1.35))}}
+zone.addEventListener('pointerdown',e=>{if(sid!==null)return;sid=e.pointerId;sx0=along(e);try{zone.setPointerCapture(sid)}catch(x){}steerMove(e)});zone.addEventListener('pointermove',steerMove);
 for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;steerTo(0)}});
 document.querySelectorAll('#pedals button').forEach(b=>{const set=v=>{keys[b.dataset.k]=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}set(1)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>set(0))});
 document.addEventListener('touchmove',e=>{if(state==='race')e.preventDefault()},{passive:false});for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
@@ -322,7 +326,7 @@ const rt=new T.WebGLRenderTarget(512,150);rt.texture.encoding=T.sRGBEncoding;
 const back=new T.PerspectiveCamera(32,3.4,.5,500),hud=new T.Scene(),ortho=new T.OrthographicCamera(0,1,1,0,-1,1);
 const frameM=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({color:0x050505,fog:false,depthTest:false})),glassM=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({map:rt.texture,fog:false,depthTest:false,toneMapped:true}));frameM.renderOrder=0;glassM.renderOrder=1;hud.add(frameM,glassM);
 function rounded(w,h,r){const s=new T.Shape();s.moveTo(r,0);s.lineTo(w-r,0);s.quadraticCurveTo(w,0,w,r);s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);s.lineTo(r,h);s.quadraticCurveTo(0,h,0,h-r);s.lineTo(0,r);s.quadraticCurveTo(0,0,r,0);const g=new T.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,1-p.getX(i)/w,p.getY(i)/h);return g} // u is flipped: a mirror image
-function mirrorLayout(){const r=$('mir').getBoundingClientRect(),c=$('gl').getBoundingClientRect();if(!r.width)return;const x=r.left-c.left,y=H-(r.bottom-c.top),b=4;ortho.right=W;ortho.top=H;ortho.updateProjectionMatrix();
+function mirrorLayout(){const m=$('mir'),r={width:m.offsetWidth,height:m.offsetHeight};if(!r.width)return;const x=(W-r.width)/2,y=H-m.offsetTop-r.height,b=4;ortho.right=W;ortho.top=H;ortho.updateProjectionMatrix();
 frameM.geometry.dispose();glassM.geometry.dispose();frameM.geometry=rounded(r.width,r.height,14);frameM.position.set(x,y,0);glassM.geometry=rounded(r.width-2*b,r.height-2*b,10);glassM.position.set(x+b,y+b,0)}
 let frame=0;
 function mirror(){if(state!=='race')return;const me=cars[0];if(frame%2===0){const f=new V3(Math.sin(me.h),0,Math.cos(me.h));back.position.copy(me.o.position).setY(1.5);back.lookAt(back.position.clone().addScaledVector(f,-10).setY(1.1));
@@ -379,7 +383,7 @@ const fh=new V3(Math.sin(me.h),0,Math.cos(me.h));beam.position.copy(me.o.positio
 sun.target.position.copy(me.o.position);sun.position.copy(me.o.position).add(new V3(30,45,-20));
 rainU.c.value.copy(cam.position);rainU.t.value=performance.now()/1000%1000;rainU.vel.value.copy(fh).multiplyScalar(state==='race'?-me.v:0);puff.material.uniforms.h.value=H*ren.getPixelRatio()*.9;
 engine(me,dt,gasOn,state==='race'&&t0>0?slip:0);if(state==='race'){hudText(me);minimap();dash(me)}}
-function hudText(me){$('count').textContent=t0<0?Math.ceil(-t0):t0<.8?'Başla':'';const pos=1+cars.filter(c=>c!==me&&c.d>me.d).length,name=(TURNS.filter(x=>x[0]<=me.i/N+.008).pop()||[0,''])[1];
+function hudText(me){$('turn').classList.toggle('on',rot&&t0<0);$('count').textContent=t0<0?Math.ceil(-t0):t0<.8?'Başla':'';const pos=1+cars.filter(c=>c!==me&&c.d>me.d).length,name=(TURNS.filter(x=>x[0]<=me.i/N+.008).pop()||[0,''])[1];
 $('info').innerHTML=`<b>${pos}/4</b> sıra<br>Tur ${clamp(Math.floor(me.d/N)+1,1,LAPS)}/${LAPS}, ${(Math.max(0,me.d)*STEP/1000).toFixed(1).replace('.',',')} km<br>${fmt(Math.max(0,lapNo<0?t0:t0-lapAt))}${delta!==null?` <span class="${delta>0?'up':'dn'}">${delta>0?'+':'−'}${Math.abs(delta).toFixed(1).replace('.',',')}</span>`:''}${best?`<br>En iyi ${fmt(best.t)}`:''}${name?`<br>${name}`:''}`}
-addEventListener('resize',size);size();
+addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));size();
 ren.setAnimationLoop(t=>{const ms=t-clock,dt=Math.min(ms/1000,.05)||0;clock=t;frame++;if(paused===2){backIn-=dt;$('count').textContent=backIn>0?Math.ceil(backIn):'';if(backIn<=0)unpause()}if(!paused){adapt(ms);step(dt)}if(cars.length&&P)reflect();ren.render(scene,cam);if(cars.length)mirror()});

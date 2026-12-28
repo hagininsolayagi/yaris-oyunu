@@ -2,7 +2,7 @@
 <meta name="claude:search" content="Tarayıcıda oynanan 3D araba yarışı oyunu. Beş araba ve dört pist (Istanbul Park, Nürburgring GP, Monza, Spa), gece ve yağmur modu, drift, hayalet araba ve zorluk seviyesi var. Telefonda da oynanır. Racing game with car and track selection, night, rain, drift, ghost lap.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
-:root{color-scheme:dark;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--drop:0px}
+:root{color-scheme:dark;--vw:1vw;--vh:1vh;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--drop:0px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f2416;color:#fff;font:600 16px/1.35 "Barlow Condensed",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 button{font:inherit;color:#fff;border:0;border-radius:6px;cursor:pointer}
@@ -14,15 +14,15 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 #info{top:calc(10px + var(--st) + var(--drop));left:calc(14px + var(--sl));text-shadow:0 1px 4px #000c;font-size:20px;font-variant-numeric:tabular-nums}
 #info b{font-size:30px;font-style:italic;line-height:1}
 #info .up{color:#ff8f80}#info .dn{color:#7df0a0}
-#map{position:fixed;top:calc(8px + var(--st) + var(--drop));right:calc(8px + var(--sr));width:clamp(92px,16vw,170px);background:#0007;border-radius:8px}
-#mir{top:calc(8px + var(--st));left:50%;transform:translateX(-50%);width:clamp(150px,calc(100vw - 420px),360px);aspect-ratio:3.4}
-#dash{left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb));width:min(340px,80vw)}
-#count{inset:0;display:grid;place-items:center;font-size:min(34vw,200px);font-style:italic;font-weight:700;text-shadow:0 4px 24px #000a;padding-bottom:20vh}
-#hud .tools{pointer-events:auto;top:calc(16px + clamp(92px,16vw,170px) + var(--st) + var(--drop));right:calc(8px + var(--sr));display:flex;gap:6px}
+#map{position:fixed;top:calc(8px + var(--st) + var(--drop));right:calc(8px + var(--sr));width:clamp(92px,calc(16*var(--vw)),170px);background:#0007;border-radius:8px}
+#mir{top:calc(8px + var(--st));left:50%;transform:translateX(-50%);width:clamp(150px,calc(calc(100*var(--vw)) - 420px),360px);aspect-ratio:3.4}
+#dash{left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb));width:min(340px,calc(80*var(--vw)))}
+#count{inset:0;display:grid;place-items:center;font-size:min(calc(34*var(--vw)),200px);font-style:italic;font-weight:700;text-shadow:0 4px 24px #000a;padding-bottom:calc(20*var(--vh))}
+#hud .tools{pointer-events:auto;top:calc(16px + clamp(92px,calc(16*var(--vw)),170px) + var(--st) + var(--drop));right:calc(8px + var(--sr));display:flex;gap:6px}
 .tools button{background:#0009;padding:6px 12px;min-height:36px}
 /* touch controls */
 #zone{position:fixed;left:0;bottom:0;width:50%;height:62%;touch-action:none}
-#wheel{position:absolute;left:calc(16px + var(--sl));bottom:calc(18px + var(--sb));width:min(190px,44vw);height:84px;border-radius:42px;background:#0007;border:2px solid #fff5}
+#wheel{position:absolute;left:calc(16px + var(--sl));bottom:calc(18px + var(--sb));width:min(190px,calc(44*var(--vw)));height:84px;border-radius:42px;background:#0007;border:2px solid #fff5}
 #wheel::before{content:"";position:absolute;left:50%;top:20px;bottom:20px;width:2px;margin-left:-1px;background:#fff5}
 #knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#fff;opacity:.85}
 #wheel svg{display:none;position:absolute;top:18px;width:44px;height:44px;fill:#fff}
@@ -34,23 +34,31 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 #pedals button{width:84px;height:84px;background:#0007;border:2px solid #fff5;border-radius:16px;font-size:18px;touch-action:none}
 #pedals button.on{background:#fff;color:#111}
 #pedals [data-k=g]{height:112px}.autogas #pedals [data-k=g]{display:none}
-.touch #dash{width:min(230px,30vw)}
-@media (orientation:portrait) and (max-width:700px){
- :root{--drop:calc(min(100vw - 24px,340px)/3.4 + 8px)}
- #mir{width:min(calc(100vw - 24px),340px)}
- .touch #dash{width:min(250px,64vw);bottom:calc(142px + var(--sb))}
- #pedals{gap:8px}#pedals button{width:min(76px,20vw)}
- .touch:not(.autogas) #pedals{flex-wrap:wrap-reverse;justify-content:flex-end;width:calc(min(76px,20vw)*2 + 8px)}
- .touch:not(.autogas) #wheel{width:min(170px,42vw)}
-}
-@media (max-height:460px){#mir{width:min(250px,32vw)}#info{font-size:17px}.race.touch #hud .tools{top:calc(110px + var(--st))}#map{width:96px}}
+.touch #dash{width:min(230px,calc(30*var(--vw)))}
+.port{--drop:calc(min(calc(100*var(--vw)) - 24px,340px)/3.4 + 8px)}
+.port #mir{width:min(calc(calc(100*var(--vw)) - 24px),340px)}
+.port.touch #dash{width:min(250px,calc(64*var(--vw)));bottom:calc(142px + var(--sb))}
+.port #pedals{gap:8px}
+.port #pedals button{width:min(76px,calc(20*var(--vw)))}
+.port.touch:not(.autogas) #pedals{flex-wrap:wrap-reverse;justify-content:flex-end;width:calc(min(76px,calc(20*var(--vw)))*2 + 8px)}
+.port.touch:not(.autogas) #wheel{width:min(170px,calc(42*var(--vw)))}
+.low #mir{width:min(250px,calc(32*var(--vw)))}
+.low #info{font-size:17px}
+.low #count{font-size:110px;line-height:1;padding-bottom:0}
+.low.race.touch #hud .tools{top:calc(110px + var(--st))}
+.low #map{width:96px}
 #hud .tools button{font-size:15px}
 #pause{position:fixed;inset:0;display:none;place-items:center;background:#0b1c11b8}
 .paused #pause{display:grid}.paused #pad{display:none!important}
-#pause>div{display:grid;gap:10px;width:min(300px,80vw)}
+#pause>div{display:grid;gap:10px;width:min(300px,calc(80*var(--vw)))}
 #pause h2{margin:0 0 6px;font-size:46px;line-height:1;font-style:italic;font-weight:700}
 #pause button{background:#ffffff26;padding:12px 18px;font-size:20px;min-height:50px;text-align:left}
 #pause #resume{background:#e4251b}
+#stage{position:fixed;left:0;top:0;width:calc(100*var(--vw));height:calc(100*var(--vh));overflow:hidden}
+/* phone held upright: the stage is turned a quarter, and the notch insets turn with it */
+.rot #stage{transform-origin:0 0;transform:translateX(100vw) translateX(var(--fix,0px)) rotate(90deg)}
+.rot{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px)}
+#turn{display:none;left:0;right:0;top:calc(23% + 4px);text-align:center;font-size:22px;text-shadow:0 2px 8px #000c}.rot #turn.on{display:block}
 /* menu */
 #menu{position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:linear-gradient(90deg,#0b1c11f2 0,#0b1c11e0 400px,#0b1c1100 620px);padding:calc(22px + var(--st)) 24px calc(16px + var(--sb)) calc(28px + var(--sl))}
 .race #menu{display:none}
@@ -73,18 +81,20 @@ h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 @media (max-height:460px){h1{font-size:36px}#menu>div{gap:8px}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&display=swap" rel="stylesheet"></head><body>
-<canvas id="gl"></canvas>
-<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div>
+<div id="stage"><canvas id="gl"></canvas>
+<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="turn">Telefonu sola, yan çevir</div>
 <div class="tools"><button id="quit">Duraklat</button><button id="snd">Ses açık</button></div></div>
 <div id="pad"><div id="zone"><div id="wheel"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg><div id="knob"></div><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></div></div>
 <div id="pedals"><button data-k="h">El freni</button><button data-k="b">Fren</button><button data-k="g">Gaz</button></div></div>
 <div id="pause" role="dialog" aria-label="Oyun duraklatıldı"><div><h2>Duraklatıldı</h2><button id="resume">Devam et</button><button id="again">Yarışı baştan başlat</button><button id="leave">Menüye dön</button></div></div>
+</div>
 <div id="menu"><div><h1>Yarış</h1><p id="msg"></p>
 <div class="row"><span>Araba</span><div id="cars" class="pick two"></div></div>
 <div class="row"><span>Pist</span><div id="tracks" class="pick two"></div></div>
 <div class="row"><span>Saat</span><div id="time" class="pick"></div></div>
 <div class="row"><span>Hava</span><div id="wx" class="pick"></div></div>
 <div class="row"><span>Rakipler</span><div id="diff" class="pick"></div></div>
+<div class="row only-touch"><span>Ekran</span><div id="scr" class="pick"></div></div>
 <div class="row only-touch"><span>Direksiyon</span><div id="steer" class="pick"></div></div>
 <div class="row only-touch"><span>Gaz</span><div id="gas" class="pick"></div></div>
 <button id="go">Yarışa başla</button>

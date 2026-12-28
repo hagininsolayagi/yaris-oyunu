@@ -19,6 +19,8 @@ Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda
 | M | Sesi aç, kapat |
 | Esc veya P | Duraklat |
 
+Telefonda yarış yatay oynanır. Menüdeki Ekran seçeneğinden dikeye alınabilir.
+
 ## Geliştirmek
 
 Oyun kodu `kaynak/game.js`, arayüz `kaynak/head.html` içinde. `index.html` elle düzenlenmez, şu komut onu yeniden üretir (Python 3 ve Node.js gerekir):
