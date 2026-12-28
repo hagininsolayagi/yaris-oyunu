@@ -3,7 +3,7 @@
 Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda da çalışır.
 
 - **Pistler:** Istanbul Park, Nürburgring GP, Monza, Spa
-- **Arabalar:** Berk V3, Cihat V10, Mehmed GT, Atanur RS, Furkan Coupé ve Semihline
+- **Arabalar:** Berk 4x4, Göktuğ V3, Cihat V10, Mehmed GT, Atanur RS, Furkan Coupé ve Semihline
 - **Koşullar:** gündüz veya gece, açık veya yağmurlu hava
 - Drift, üç zorluk seviyesi, en iyi tur ve hayalet araba
 

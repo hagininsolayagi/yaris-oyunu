@@ -30,5 +30,5 @@ def go(src,dst):
     r=struct.pack('<4sII',b'glTF',2,28+len(js)+len(out))+struct.pack('<I4s',len(js),b'JSON')+js+struct.pack('<I4s',len(out),b'BIN\0')+out
     open(dst,'wb').write(r);print(src,len(b)//1024,'->',len(r)//1024,'KB',tri,'ucgen')
     return base64.b64encode(r).decode()
-D={k:go(k+'.glb',k+'.q.glb') for k in('cihat','berk','mehmed','atanur','semi','furkan')}
+D={k:go(k+'.glb',k+'.q.glb') for k in('cihat','berk','mehmed','atanur','semi','furkan','suv')}
 json.dump(D,open('araclar.json','w'))
