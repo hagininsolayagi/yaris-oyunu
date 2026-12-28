@@ -3,7 +3,7 @@
 Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda da çalışır.
 
 - **Pistler:** Istanbul Park, Nürburgring GP, Monza, Spa
-- **Arabalar:** Semihline ve dört GT
+- **Arabalar:** Berk V3, Cihat V10, Mehmed GT, Atanur RS, Furkan Coupé ve Semihline
 - **Koşullar:** gündüz veya gece, açık veya yağmurlu hava
 - Drift, üç zorluk seviyesi, en iyi tur ve hayalet araba
 
@@ -30,11 +30,19 @@ cd kaynak
 python3 build.py
 ```
 
-`semi_body.py`, Semihline gövdesini Blender 4.0'da üretir. `car.py`, diğer arabaların gövdesini Car Concept modelinden (`orj.glb` adıyla aynı klasöre konur) hazırlar.
+Araba gövdeleri Blender 4.0 betikleriyle üretilir. Değiştirmek için:
+
+```
+blender -b --factory-startup -P semi_body.py
+python3 gen.py
+blender -b --factory-startup -P bodies.py --
+python3 quant.py
+python3 build.py
+```
 
 ## Kaynaklar
 
-- Araba modeli: [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), Khronos glTF Sample Assets, CC BY 4.0. Sadeleştirildi, tekerlekleri ve dokuları değiştirildi. Temel model: Unity Fan, CC0.
+- Araba modelleri bu oyun için yapıldı.
 - Istanbul Park rotası: [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), MIT. Lisans metni `UCUNCU-TARAF-LISANSLARI.md` içinde.
 - Diğer pist rotaları: [drjackyl/JRT-Trackmaps](https://github.com/drjackyl/JRT-Trackmaps), Unlicense.
 - [Three.js](https://threejs.org), MIT.

@@ -4,3 +4,4 @@ __pycache__/
 *.glb
 *.tmp.js
 .DS_Store
+bodies.py
