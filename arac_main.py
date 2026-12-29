@@ -278,7 +278,7 @@ def cabcut(B,C,g):
             for i in(range(n+1) if s>0 else range(n,-1,-1)):
                 f=a+(b-a)*i/n;vs.append((s*(g['wb'](f)-.055),-f,z))
     m=2*(n+1);carve(B,vs,[tuple(range(m)),tuple(range(2*m-1,m-1,-1))]+[(i,(i+1)%m,m+(i+1)%m,m+i) for i in range(m)],LINER)
-TB=TG=None;INFO_={}
+TB=TG=None;INFO_={};CLEAN=[]
 def use(t):
     global TR
     TR=t
@@ -303,10 +303,27 @@ def wiper(C,g):
         tube(ps,.0055,BLACK,res=0)
 def common(C):
     global TB,TG
-    B,T=lower(C);TB=tree(B);g_o,g=green(C,T);TG=tree(g_o);use(TB);return B,T,g
+    B,T=lower(C);TB=tree(B);CLEAN[:]=[B.data.copy()];g_o,g=green(C,T);TG=tree(g_o);use(TB);return B,T,g
 SPEC={}
 exec(open('arac_spec.py').read())
+def renormal(B):
+    """kesilmiş kaportaya, kesilmeden önceki pürüzsüz yüzeyin normallerini geri ver"""
+    m0=CLEAN[0];m0.calc_loop_triangles();tris=[tuple(t.vertices) for t in m0.loop_triangles];vs=[v.co.copy() for v in m0.vertices];vn=[v.normal.copy() for v in m0.vertices];tr=BVHTree.FromPolygons(vs,tris)
+    from mathutils.interpolate import poly_3d_calc
+    me=B.data;me.use_auto_smooth=True;me.auto_smooth_angle=.62
+    for p in me.polygons:p.use_smooth=True
+    me.calc_normals_split();out=[l.normal.copy() for l in me.loops];n=0
+    for p in me.polygons:
+        if p.material_index!=0:continue
+        for li in p.loop_indices:
+            co=me.vertices[me.loops[li].vertex_index].co;h=tr.find_nearest(co,.004)
+            if h[0] is None:continue
+            t=tris[h[2]];w=poly_3d_calc([vs[i] for i in t],h[0]);N=(vn[t[0]]*w[0]+vn[t[1]]*w[1]+vn[t[2]]*w[2]).normalized()
+            if p.area>2e-6 and N.dot(p.normal)<.3:continue
+            out[li]=N;n+=1
+    me.normals_split_custom_set(out);print('NORMAL',n,len(out))
 def finish(nm,B,C):
+    renormal(B)
     from collections import Counter
     cn=Counter()
     for o in objs:cn[o.name.split('.')[0]]+=sum(len(p.vertices)-2 for p in o.data.polygons)

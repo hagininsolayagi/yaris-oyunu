@@ -317,7 +317,7 @@ function start(){if(state!=='menu')return;cars.forEach(repair);sweep();fixRails(
 let lock=null;function awake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;if(state!=='race')l.release()}).catch(()=>{})}
 // Android can turn the screen itself; elsewhere the turned stage does the job
 function landscape(){if(!touch||opt.scr!==0||!screen.orientation||!screen.orientation.lock)return;try{const go=()=>screen.orientation.lock('landscape').catch(()=>{});if(document.fullscreenElement)go();else if(root.requestFullscreen)root.requestFullscreen({navigationUI:'hide'}).then(go).catch(()=>{})}catch(e){}}
-function toMenu(msg){unpause();state='menu';if(lock){lock.release().catch(()=>{});lock=null}root.classList.remove('race');try{screen.orientation.unlock()}catch(e){}size();ghost.visible=false;for(const k in keys)keys[k]=0;if(msg)$('msg').textContent=msg}
+function toMenu(msg){unpause();state='menu';cars.forEach(repair);sweep();fixRails();if(lock){lock.release().catch(()=>{});lock=null}root.classList.remove('race');try{screen.orientation.unlock()}catch(e){}size();ghost.visible=false;for(const k in keys)keys[k]=0;if(msg)$('msg').textContent=msg}
 const go=()=>online?hostGo():mode===1?seasonGo():start();$('go').onclick=go;
 // ---------- pause: 0 running, 1 paused, 2 counting back in ----------
 let paused=0,backIn=0;
