@@ -6,6 +6,8 @@ Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda
 - **Modlar:** tek yarış, 9 yarışlık sezon, online oda; yarışçı profili ve kariyer
 - **Arabalar:** Berk 4x4, Göktuğ V3, Cihat V10, Mehmed GT, Atanur RS, Furkan Coupé ve Semihline
 - **Koşullar:** gündüz veya gece, açık veya yağmurlu hava
+- Pistlerde gerçeğine yakın yokuşlar ve inişler (yaklaşık değerler, `kaynak/arazi.js`)
+- Bütün sesler oyunun içinde hesaplanır, kayıt kullanılmaz (`kaynak/ses_uret.js`)
 - Çarpışma fiziği ve görsel hasar, drift, üç zorluk seviyesi, en iyi tur ve hayalet araba
 
 ## Oynamak

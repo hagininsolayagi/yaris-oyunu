@@ -1,6 +1,6 @@
 // ---------- online rooms: one player hosts, the others connect straight to that device ----------
 // The host relays positions, drives the computer cars and keeps the official results.
-const NV=3,MAXP=6,PRE='semihyaris-',LETTERS='ABCDEFGHJKMNPRSTUVYZ',SHARED=['track','time','wx','diff'];
+const NV=4,MAXP=6,PRE='semihyaris-',LETTERS='ABCDEFGHJKMNPRSTUVYZ',SHARED=['track','time','wx','diff'];
 const PEERJS={src:'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',sri:'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'};
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim().slice(0,12)||'Oyuncu';
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b,d)=>Math.round(num(v,a,b,d));
