@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id),T=THREE,R=Math.random,root=document.docu
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),lin=c=>new T.Color(c).convertSRGBToLinear();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('yaris-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('yaris-'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const touch=matchMedia('(pointer:coarse)').matches;root.classList.toggle('touch',touch);
-const opt=Object.assign({car:4,track:0,time:0,wx:0,diff:1,steer:0,gas:0,scr:0,sens:1},store.get('ayar',{}));
+const opt=Object.assign({car:4,track:0,time:0,wx:0,diff:1,steer:0,gas:0,scr:0,sens:1,vol:70},store.get('ayar',{}));
 let HW=7,runAt=[[],[]],kerbAt=[],kerb=0,limL=[],limR=[],racing=[],night=0,wet=0,state='load',t0=0,clock=0,world,trackNo=-1,N=1,P,LEN,STEP,TURNS,LAPS=1;
 
 // ---------- renderer ----------
@@ -10,8 +10,8 @@ const ren=new T.WebGLRenderer({antialias:true,canvas:$('gl')});ren.outputEncodin
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(65,1,.4,4500);cam.layers.enable(1);scene.fog=new T.Fog(0xb9cbe0,150,800);
 // quality steps down by itself when the frame rate is low
 const Q=[{pr:1.5,refl:.5,far:450,post:1},{pr:1.15,refl:.3,far:220,post:1},{pr:1,refl:.3,far:220},{pr:.8,refl:0,far:0}];let q=touch?1:0,slow=0,seen=0;
-let W=1,H=1,rot=false;
-function size(){const w=innerWidth,h=innerHeight;rot=touch&&opt.scr===0&&state==='race'&&h>w;W=rot?h:w;H=rot?w:h;root.style.setProperty('--vw',W/100+'px');root.style.setProperty('--vh',H/100+'px');root.style.setProperty('--fix',`calc(${w}px - 100vw)`);
+let W=1,H=1,rot=false,finOn=false;
+function size(){const w=innerWidth,h=innerHeight;rot=touch&&opt.scr===0&&(state==='race'||finOn)&&h>w;W=rot?h:w;H=rot?w:h;root.style.setProperty('--vw',W/100+'px');root.style.setProperty('--vh',H/100+'px');root.style.setProperty('--fix',`calc(${w}px - 100vw)`);
 root.classList.toggle('rot',rot);root.classList.toggle('port',W<H&&W<=700);root.classList.toggle('low',H<=460);ren.setPixelRatio(Math.min(devicePixelRatio||1,Q[q].pr));ren.setSize(W,H);cam.aspect=W/H;cam.fov=W<H?78:62;cam.updateProjectionMatrix();if(Q[q].refl)refRT.setSize(Math.round(W*Q[q].refl),Math.round(H*Q[q].refl));mirrorLayout();sizePost()}
 function adapt(ms){if(state!=='race'||t0<0||ms>200)return;seen++;if(ms>30)slow++;if(seen>=120){if(slow>70&&q<Q.length-1){q++;size()}seen=slow=0}}
 
@@ -316,7 +316,7 @@ const near=ghost.position.distanceTo(cars[0].o.position);ghostMat.opacity=near<5
 const di=((me.d%N)+N)%N;while(gp<n-1&&s[gp*4+3]<di)gp++;if(t>2)delta=t-gp/10}
 
 // ---------- start, finish, input ----------
-function start(){if(state!=='menu')return;cars.forEach(repair);sweep();fixRails();fxHit=0;joltV.set(0,0,0);jolt.set(0,0,0);stuck=0;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;raceBest=0;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();size();if(rot)t0=-5;tiltAsk();landscape();awake()}
+function start(){if(state!=='menu')return;closeFin();finAt=0;$('flag').classList.remove('on');cars.forEach(repair);sweep();fixRails();fxHit=0;joltV.set(0,0,0);jolt.set(0,0,0);stuck=0;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;raceBest=0;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();size();if(rot)t0=-5;tiltAsk();landscape();awake()}
 // keep the phone's screen on while racing
 let lock=null;function awake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;if(state!=='race')l.release()}).catch(()=>{})}
 // Android can turn the screen itself; elsewhere the turned stage does the job
@@ -332,7 +332,7 @@ $('quit').onclick=()=>{$('quit').blur();pause()};$('resume').onclick=resume;$('a
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!net.on)pause()});if(!touch)addEventListener('blur',()=>{if(!net.on)pause()});
 const map={ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'h',ShiftLeft:'h'};
 function rescue(){const c=cars[0],t=tan(c.i);c.x=P[c.i].x;c.z=P[c.i].z;c.h=Math.atan2(t.x,t.z);c.v=c.lat=c.yr=c.s=c.daze=0;c.drift=false;last=[null,null];sway(c,0)}
-addEventListener('keydown',e=>{if(!$('prof').hidden||!$('board').hidden){if(e.code==='Escape'&&!$('prof').hidden)$('pclose').click();return}
+addEventListener('keydown',e=>{if(finOn)return;if(!$('prof').hidden||!$('board').hidden){if(e.code==='Escape'&&!$('prof').hidden)$('pclose').click();return}
 if(e.code==='Space'&&state==='menu'){e.preventDefault();if(!e.repeat){go();return}}
 if(state!=='race')return;if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!e.repeat)paused===1||net.menu?resume():pause();return}if(paused===1||net.menu)return;if(map[e.code]){keys[map[e.code]]=1;e.preventDefault()}if(e.code==='KeyR'&&!paused)rescue();if(e.code==='KeyC'&&!e.repeat&&!paused)nextView()});
 addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;steerAxis=0});
@@ -354,11 +354,15 @@ function steerMove(e){if(e.pointerId!==sid)return;e.preventDefault();const x=alo
 zone.addEventListener('pointerdown',e=>{if(sid!==null||opt.steer===2)return;sid=e.pointerId;sx0=along(e);try{zone.setPointerCapture(sid)}catch(x){}steerMove(e)});zone.addEventListener('pointermove',steerMove);
 for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;steerTo(0)}});
 document.querySelectorAll('#pedals button').forEach(b=>{const set=v=>{keys[b.dataset.k]=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}set(1)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>set(0))});
-document.addEventListener('touchmove',e=>{if(state==='race')e.preventDefault()},{passive:false});for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(state==='race'&&e.target.type!=='range')e.preventDefault()},{passive:false});for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
 
 __SESURET__
 // ---------- sound ----------
-let ac,eng,muted=false,gear=1,rpm=900,ld=0,scraping=0;const JOBS=[];let jobT=0;
+let ac,eng,muted=false,gear=1,rpm=900,ld=0,scraping=0;const JOBS=[];let jobT=0,eng_vol=null;const loud=()=>Math.pow(clamp(opt.vol,0,100)/70,1.6);
+// one volume for everything, kept between visits; the menu and the pause screen both show it
+function setVol(v){opt.vol=clamp(Math.round(v/5)*5,0,100);store.set('ayar',{...opt,...(quick||{})});if(eng_vol)eng_vol.gain.setTargetAtTime(.21*loud(),ac.currentTime,.03);showVol()}
+function showVol(){for(const id of['vol1','vol2']){const b=$(id),r=b.querySelector('input');r.value=opt.vol;r.style.setProperty('--v',opt.vol+'%');b.querySelector('span').textContent=opt.vol?'%'+opt.vol:'Kapalı'}}
+for(const id of['vol1','vol2']){const b=$(id),[a,c]=b.querySelectorAll('button'),r=b.querySelector('input');a.onclick=()=>setVol(opt.vol-10);c.onclick=()=>setVol(opt.vol+10);r.oninput=()=>setVol(+r.value);r.addEventListener('keydown',e=>e.stopPropagation())}showVol();
 // heavy work is done a slice at a time, so the picture never stutters while the sounds are being made
 function work(){jobT=0;const j=JOBS.shift();if(!j)return;try{j()}catch(e){console.error(e)}if(JOBS.length)jobT=setTimeout(work,touch?14:4)}
 function job(f,first){first?JOBS.unshift(f):JOBS.push(f);if(!jobT)jobT=setTimeout(work,0)}
@@ -368,7 +372,7 @@ function engineSet(k,own){const id=k+(own?'o':'r');if(SETS[id])return SETS[id];c
 function motor(S,out){const mk=b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(out);s.start(0,R()*b.duration);return{s,g}},L=S.load.map(mk),C=S.coast.map(mk);
 return{S,set(f,load,vol,rate=1){const t=ac.currentTime,A=S.at,n=A.length;f=clamp(f,A[0]*.7,1.08);let i=0;while(i<n-2&&f>A[i+1])i++;const u=clamp(Math.log(f/A[i])/Math.log(A[i+1]/A[i]),0,1);for(let k=0;k<n;k++){const w=k===i?Math.cos(u*1.5708):k===i+1?Math.sin(u*1.5708):0,r=clamp(f/A[k]*rate,.25,3.5);L[k].s.playbackRate.setTargetAtTime(r,t,.018);L[k].g.gain.setTargetAtTime(w*vol*(C[k]?Math.sqrt(load):1),t,.028);if(C[k]){C[k].s.playbackRate.setTargetAtTime(r,t,.018);C[k].g.gain.setTargetAtTime(w*vol*Math.sqrt(1-load)*.72,t,.028)}}},stop(){const t=ac.currentTime;for(const q of[...L,...C]){q.g.gain.setTargetAtTime(0,t,.05);q.s.stop(t+.4)}}}}
 function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
-const bus=ac.createGain(),cmp=ac.createDynamicsCompressor(),air=ac.createConvolver(),wetG=ac.createGain(),cab=ac.createBiquadFilter(),own=ac.createGain();cmp.threshold.value=-13;cmp.ratio.value=5;cmp.attack.value=.004;cmp.release.value=.16;bus.connect(cmp);{const v=ac.createGain(),sh=ac.createWaveShaper();v.gain.value=.21;sh.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*2));cmp.connect(v);v.connect(sh);sh.connect(ac.destination);cmp.end=sh}air.normalize=false;wetG.gain.value=1;air.connect(wetG);wetG.connect(bus);cab.type='lowpass';cab.frequency.value=14000;cab.Q.value=.4;own.connect(cab);cab.connect(bus);cab.connect(air);
+const bus=ac.createGain(),cmp=ac.createDynamicsCompressor(),air=ac.createConvolver(),wetG=ac.createGain(),cab=ac.createBiquadFilter(),own=ac.createGain();cmp.threshold.value=-13;cmp.ratio.value=5;cmp.attack.value=.004;cmp.release.value=.16;bus.connect(cmp);{const v=ac.createGain(),sh=ac.createWaveShaper();v.gain.value=.21*loud();eng_vol=v;sh.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*2));cmp.connect(v);v.connect(sh);sh.connect(ac.destination);cmp.end=sh}air.normalize=false;wetG.gain.value=1;air.connect(wetG);wetG.connect(bus);cab.type='lowpass';cab.frequency.value=14000;cab.Q.value=.4;own.connect(cab);cab.connect(bus);cab.connect(air);
 const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);buf.getChannelData(0).forEach((_,i,a)=>a[i]=R()*2-1);const ns=ac.createBufferSource();ns.buffer=buf;ns.loop=true;ns.start();
 const band=(type,f,Qv,to=bus)=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type=type;b.frequency.value=f;b.Q.value=Qv;g.gain.value=0;ns.connect(b);b.connect(g);g.connect(to);return{b,g}};
 // kerb: the ridges chop low thump and tyre noise at a rate set by speed
@@ -476,11 +480,11 @@ function spray(c,dt){if(!wet||c.v<14)return;const s=Math.sin(c.h),k=Math.cos(c.h
 __CRASH__
 function rivals(dt){const D=DIFF[opt.diff],W_=wet?.93:1;cars.slice(1).forEach((c,k)=>{if(!c.on)return;if(c.far){remote(c,dt);return}const a=tan(c.i),b=tan(c.i+6),turn=Math.max(a.angleTo(b),b.angleTo(tan(c.i+15))),max=Math.max(STREET?12:17,([74,72.5,71,69.5,68][k]*D.v-turn*42*D.b)*W_*seasonPush());c.v+=clamp(max-c.v,-30*dt,(D.a-k*.5)*(1-c.v/110)*dt)-9.81*(c.up||0)*dt;
 c.d+=c.v*dt/STEP;const f=((c.d%N)+N)%N,i=f|0,j=(i+1)%N,u=f-i,s=side(i),go=clamp((t0-2)/6,0,1),lane=c.lane=clamp(c.off*(1-go)+((racing[i]+(racing[j]-racing[i])*u)*.9+(k%3-1)*1.1+Math.sin(c.d*.012+k*2)*.6)*go,-HW+1.4,HW-1.4);c.i=i;if(c.kx||c.kv||c.ka||c.kw)knocked(c,dt,i,lane);const at=lane+(c.kx||0);c.x=P[i].x+(P[j].x-P[i].x)*u+s.x*at;c.z=P[i].z+(P[j].z-P[i].z)*u+s.z*at;const t=tan(i),t2=tan(i+1);c.hb=Math.atan2(t.x+(t2.x-t.x)*u,t.z+(t2.z-t.z)*u);c.h=c.hb+(c.ka||0);c.lat=c.kv||0;c.yr=c.kw||0;draw(c,dt,0);spray(c,dt)})}
-function step(dt){const me=cars[0];if(!me)return;let st=0;if(state==='race')tiltSteer();if(net.on&&(me.done||net.menu)){for(const k in keys)keys[k]=0;steerAxis=0;if(me.done)keys.b=me.v>.5?1:0}const gasOn=state==='race'&&!(net.on&&(me.done||net.menu||net.over))&&!!(keys.g||(touch&&opt.gas===0&&!keys.b));
+function step(dt){const me=cars[0];if(!me)return;let st=0;if(state==='race')tiltSteer();if(me.done||(net.on&&net.menu)){for(const k in keys)keys[k]=0;steerAxis=0;if(me.done&&state==='race'){keys.b=me.v>(net.on?.5:24)?1:0;const q=P[(me.i+5)%N],e=wrap(Math.atan2(q.x-me.x,q.z-me.z)-me.h);keys.l=clamp(e*3,0,1);keys.r=clamp(-e*3,0,1)}}const gasOn=state==='race'&&!me.done&&!(net.on&&(net.menu||net.over))&&!!(keys.g||(touch&&opt.gas===0&&!keys.b));
 if(state==='race'){if(net.on)t0=(performance.now()-net.startAt)/1000;else t0+=dt;if(t0>0){st=player(me,dt,gasOn);rivals(dt);spray(me,dt);
 for(const c of cars)if(c.on&&c.bot){const l=Math.floor(c.d/N);if(l>c.ln){if(c.ln>=0){const q=t0-c.lt;if(!c.bl||q<c.bl)c.bl=q}c.ln=l;c.lt=t0}}crashes(dt);unstick(me,dt,gasOn);
 lapTick(me);if(net.on)ghost.visible=false;for(const c of cars)if(c.on&&!c.done&&c.d>=LAPS*N)c.done=t0;
-if(me.done&&net.on)netFinish(me);else if(me.done&&inSeason())seasonFinish(me);else if(me.done){const pos=1+cars.filter(c=>c!==me&&c.done).length;tally(pos,LAPS);const nb=newBest;toMenu(`Yarışı ${pos}. bitirdin, süren ${fmt(me.done)}. ${nb?'Yeni en iyi turun: ':'En iyi turun: '}${fmt(best.t)}.`)}}}
+if(me.done&&net.on)netFinish(me);else if(me.done){if(!finAt){finAt=t0;arrive(me)}else if(t0-finAt>2.6){finAt=0;$('flag').classList.remove('on');inSeason()?seasonFinish(me):raceFinish(me)}}}}
 particles(dt);draw(me,dt,st);
 const dir=me.v>3?Math.atan2(me.lat,me.v):0;camH=me.h+(camH=wrap(camH-me.h)+(dir*.55-wrap(camH-me.h))*Math.min(1,dt*6));
 const f=new V3(Math.sin(camH),0,Math.cos(camH)),want=me.o.position.clone(),view=state==='race'?VIEWS[opt.cam]||VIEWS[0]:VIEWS[0],inside=!!view.at;

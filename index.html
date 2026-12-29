@@ -122,15 +122,36 @@ button:disabled{cursor:default}.guest .pick button:disabled{opacity:.45}.guest .
 @media (max-width:700px){.pick.maps{grid-template-columns:repeat(3,minmax(0,1fr))}.pick.garage{grid-template-columns:repeat(3,minmax(0,1fr))}#menu{background:none}#scroll{background:linear-gradient(#0b1c1100 0,#0b1c1100 24vh,#0b1c11ee 40vh) local;padding:calc(14px + var(--st)) 14px 16px}
  #foot{background:#0b1c11;border-top:1px solid #ffffff24;padding:10px 14px calc(12px + var(--sb))}#scroll>div{max-width:none}h1{font-size:44px;text-shadow:0 2px 10px #0008}.top{margin-bottom:22vh}.row{grid-template-columns:80px 1fr}#go{display:block;width:100%}}
 @media (max-height:460px){h1{font-size:36px}#scroll>div{gap:8px}#scroll{padding-top:calc(12px + var(--st))}#foot{padding-top:6px;padding-bottom:calc(8px + var(--sb))}#go{font-size:21px;padding:7px 30px}}
+/* volume */
+.vol{display:grid;grid-template-columns:42px minmax(0,1fr) 42px 48px;gap:8px;align-items:center;max-width:340px}.vol button{background:#ffffff1f!important;min-height:40px!important;padding:0!important;font-size:24px!important;line-height:1;text-align:center!important}.vol span{text-align:right;font-variant-numeric:tabular-nums}
+.vol input{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:none;touch-action:none;cursor:pointer}.vol input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#fff var(--v,70%),#ffffff33 var(--v,70%))}.vol input::-moz-range-track{height:8px;border-radius:4px;background:#ffffff33}.vol input::-moz-range-progress{height:8px;border-radius:4px;background:#fff}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid #10241a}.vol input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #10241a}.vol input:focus-visible{outline:3px solid #ffd23a;border-radius:6px}#pause .vol{margin:4px 0}#pause .vlb{font-size:18px;margin-top:6px}
+/* crossing the line */
+#flag{inset:0;display:none;place-items:center;align-content:center;text-align:center;font-style:italic;font-weight:700;text-shadow:0 4px 24px #000b;padding-bottom:calc(16*var(--vh))}#flag.on{display:grid}#flag b{font-size:min(calc(30*var(--vw)),calc(38*var(--vh)),230px);line-height:.86;color:var(--md,#fff);animation:vur .5s cubic-bezier(.2,1.3,.4,1) both}#flag span{font-size:min(calc(6*var(--vw)),44px);animation:gel .4s .25s both}
+#flag::before{content:"";width:min(calc(60*var(--vw)),520px);height:26px;margin-bottom:14px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/26px 26px;animation:ser .45s both}
+@keyframes vur{from{transform:scale(2.4);opacity:0}}@keyframes gel{from{transform:translateY(14px);opacity:0}}@keyframes ser{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+/* result screen: the car stays in view beside it */
+#fin{position:fixed;inset:0;z-index:4;overflow:auto;display:grid;align-items:safe center;background:linear-gradient(90deg,#0b1c11f7 0,#0b1c11ea 460px,#0b1c1100 760px);padding:calc(18px + var(--st)) calc(20px + var(--sr)) calc(18px + var(--sb)) calc(28px + var(--sl))}.fin #menu,.fin #hud,.fin #pad{display:none!important}
+#fin>div{width:min(460px,100%);display:grid;gap:12px}#fin .bas{display:grid;grid-template-columns:auto 1fr;gap:2px 18px;align-items:end}#fin .yer{grid-row:1/3;font-size:clamp(110px,calc(24*var(--vh)),190px);line-height:.74;font-style:italic;font-weight:700;color:var(--md,#fff);padding-bottom:8px;animation:vur .55s cubic-bezier(.2,1.3,.4,1) both}
+#fin h2{margin:0;font-size:40px;line-height:.95;font-style:italic;font-weight:700;align-self:start}#fpist{font-size:17px;opacity:.85;margin:0}.kupa{display:none;width:44px;fill:var(--md)}#fin.kur .kupa{display:inline-block;vertical-align:-8px;margin-right:8px}
+#fst{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0}#fst div{animation:gel .4s .3s both}#fst b{display:block;font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums}#fst span{font-size:14px;opacity:.8}#fst .rek b{color:#ffd23a}
+#fl{list-style:none;margin:0;padding:0}#fl li{display:flex;gap:9px;align-items:center;padding:4px 10px;font-size:18px;font-variant-numeric:tabular-nums;animation:gel .35s both}#fl .n{width:22px}#fl .w{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fl .p{min-width:38px;text-align:right}#fl li.me{background:#fff;color:#10241a;border-radius:6px}
+.dlg .dot,#fl .dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px #0005;flex:none}
+#fin .dgm{display:flex;gap:10px;flex-wrap:wrap}#fin .dgm button{padding:11px 24px;font-size:20px;min-height:48px;background:#ffffff2e}#fin #fgo{background:#e4251b}
+#fin>i{position:absolute;top:-20px;width:9px;height:15px;pointer-events:none;animation-name:yag;animation-timing-function:linear;animation-fill-mode:both}#fin{overflow-x:hidden}@keyframes yag{to{transform:translate(var(--dx),calc(112*var(--vh))) rotate(var(--dr))}}
+.port #fin{background:linear-gradient(#0b1c1100 0,#0b1c11cc 14%,#0b1c11f4 30%);align-items:end}.low #fin{padding-top:calc(8px + var(--st));padding-bottom:calc(8px + var(--sb));background:#0b1c11d9}.low #fin>div{width:min(780px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px 26px;margin:auto}.low #fin #fl{grid-column:2;grid-row:1/4}.low #fin .yer{font-size:104px}.low #fin h2{font-size:30px}.low #fl li{padding:3px 10px;font-size:17px}.low #fst b{font-size:22px}
+#res .yer2{font-size:84px;line-height:.8;font-style:italic;font-weight:700;color:var(--md,#fff)}
+@media (prefers-reduced-motion:reduce){#fin *,#flag *,#flag::before{animation:none!important}#fin i{display:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&display=swap" rel="stylesheet"></head><body>
 <div id="stage"><canvas id="gl"></canvas>
-<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="note" role="status"></div><div id="turn">Telefonu sola, yan çevir</div>
+<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="flag" role="status"><b></b><span></span></div><div id="note" role="status"></div><div id="turn">Telefonu sola, yan çevir</div>
 <div class="tools"><button id="view">Kamera</button><button id="quit">Duraklat</button><button id="snd">Ses açık</button></div></div>
 <div id="pad"><div id="zone"><div id="wheel"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg><div id="knob"></div><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></div></div>
 <div id="pedals"><button data-k="h">El freni</button><button data-k="b">Fren</button><button data-k="g">Gaz</button></div></div>
-<div id="res" role="dialog" aria-label="Yarış sonuçları"><div><h2 id="resh">Sonuçlar</h2><ol id="resl"></ol><button id="back">Odaya dön</button><button id="stop">Beklemeden bitir</button></div></div>
-<div id="pause" role="dialog" aria-label="Oyun duraklatıldı"><div><h2>Duraklatıldı</h2><button id="resume">Devam et</button><button id="again">Yarışı baştan başlat</button><button id="leave">Menüye dön</button></div></div>
+<div id="res" role="dialog" aria-label="Yarış sonuçları"><div><div class="yer2" id="resp" hidden></div><h2 id="resh">Sonuçlar</h2><ol id="resl"></ol><button id="back">Odaya dön</button><button id="stop">Beklemeden bitir</button></div></div>
+<div id="pause" role="dialog" aria-label="Oyun duraklatıldı"><div><h2>Duraklatıldı</h2><button id="resume">Devam et</button><button id="again">Yarışı baştan başlat</button><button id="leave">Menüye dön</button><div class="vlb">Ses düzeyi</div><div class="vol" id="vol2"><button aria-label="Sesi kıs">−</button><input type="range" min="0" max="100" step="5" aria-label="Ses düzeyi"><button aria-label="Sesi aç">+</button><span></span></div></div></div>
+<div id="fin" role="dialog" aria-labelledby="fh" hidden><div><div class="bas"><div class="yer" id="fp"></div><p id="fpist"></p><h2 id="fh"></h2></div><div id="fst"></div><ol id="fl"></ol><div class="dgm"><button id="fgo"></button><button id="fmn">Menüye dön</button></div></div></div>
 </div>
 <div id="prof" class="dlg" role="dialog" aria-label="Yarışçı profili" hidden><div><h2>Yarışçı profili</h2>
 <div class="two"><label>Adın<input id="pname" maxlength="12" autocomplete="nickname" enterkeyhint="done"></label><label>Numaran<input id="pnum" type="number" inputmode="numeric" min="0" max="99" enterkeyhint="done"></label></div>
@@ -155,6 +176,7 @@ button:disabled{cursor:default}.guest .pick button:disabled{opacity:.45}.guest .
 <div class="row only-touch"><span>Direksiyon</span><div id="steer" class="pick"></div></div>
 <div class="row only-tilt"><span>Hassasiyet</span><div id="sens" class="pick"></div></div>
 <div class="row only-touch"><span>Gaz</span><div id="gas" class="pick"></div></div>
+<div class="row"><span>Ses</span><div class="vol" id="vol1"><button aria-label="Sesi kıs">−</button><input type="range" min="0" max="100" step="5" aria-label="Ses düzeyi"><button aria-label="Sesi aç">+</button><span></span></div></div>
 <p class="only-key" style="margin:0;opacity:.8">Ok tuşları veya WASD: sür. Space: el freni, drift için virajda bas. C: kamera açısı. R: piste dön. M: ses. Esc veya P: duraklat.</p>
 <p id="cred">Arabalar bu oyun için modellendi, gerçek markalarla ilgisi yok. Pist verisi: JRT-Trackmaps ve bacinger/f1-circuits (MIT)</p></div></div>
 <div id="foot"><button id="go">Yarışa başla</button></div></div>
@@ -165,7 +187,7 @@ const $=id=>document.getElementById(id),T=THREE,R=Math.random,root=document.docu
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),lin=c=>new T.Color(c).convertSRGBToLinear();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('yaris-'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('yaris-'+k,JSON.stringify(v));return true}catch(e){return false}}};
 const touch=matchMedia('(pointer:coarse)').matches;root.classList.toggle('touch',touch);
-const opt=Object.assign({car:4,track:0,time:0,wx:0,diff:1,steer:0,gas:0,scr:0,sens:1},store.get('ayar',{}));
+const opt=Object.assign({car:4,track:0,time:0,wx:0,diff:1,steer:0,gas:0,scr:0,sens:1,vol:70},store.get('ayar',{}));
 let HW=7,runAt=[[],[]],kerbAt=[],kerb=0,limL=[],limR=[],racing=[],night=0,wet=0,state='load',t0=0,clock=0,world,trackNo=-1,N=1,P,LEN,STEP,TURNS,LAPS=1;
 
 // ---------- renderer ----------
@@ -173,8 +195,8 @@ const ren=new T.WebGLRenderer({antialias:true,canvas:$('gl')});ren.outputEncodin
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(65,1,.4,4500);cam.layers.enable(1);scene.fog=new T.Fog(0xb9cbe0,150,800);
 // quality steps down by itself when the frame rate is low
 const Q=[{pr:1.5,refl:.5,far:450,post:1},{pr:1.15,refl:.3,far:220,post:1},{pr:1,refl:.3,far:220},{pr:.8,refl:0,far:0}];let q=touch?1:0,slow=0,seen=0;
-let W=1,H=1,rot=false;
-function size(){const w=innerWidth,h=innerHeight;rot=touch&&opt.scr===0&&state==='race'&&h>w;W=rot?h:w;H=rot?w:h;root.style.setProperty('--vw',W/100+'px');root.style.setProperty('--vh',H/100+'px');root.style.setProperty('--fix',`calc(${w}px - 100vw)`);
+let W=1,H=1,rot=false,finOn=false;
+function size(){const w=innerWidth,h=innerHeight;rot=touch&&opt.scr===0&&(state==='race'||finOn)&&h>w;W=rot?h:w;H=rot?w:h;root.style.setProperty('--vw',W/100+'px');root.style.setProperty('--vh',H/100+'px');root.style.setProperty('--fix',`calc(${w}px - 100vw)`);
 root.classList.toggle('rot',rot);root.classList.toggle('port',W<H&&W<=700);root.classList.toggle('low',H<=460);ren.setPixelRatio(Math.min(devicePixelRatio||1,Q[q].pr));ren.setSize(W,H);cam.aspect=W/H;cam.fov=W<H?78:62;cam.updateProjectionMatrix();if(Q[q].refl)refRT.setSize(Math.round(W*Q[q].refl),Math.round(H*Q[q].refl));mirrorLayout();sizePost()}
 function adapt(ms){if(state!=='race'||t0<0||ms>200)return;seen++;if(ms>30)slow++;if(seen>=120){if(slow>70&&q<Q.length-1){q++;size()}seen=slow=0}}
 
@@ -601,7 +623,7 @@ const near=ghost.position.distanceTo(cars[0].o.position);ghostMat.opacity=near<5
 const di=((me.d%N)+N)%N;while(gp<n-1&&s[gp*4+3]<di)gp++;if(t>2)delta=t-gp/10}
 
 // ---------- start, finish, input ----------
-function start(){if(state!=='menu')return;cars.forEach(repair);sweep();fixRails();fxHit=0;joltV.set(0,0,0);jolt.set(0,0,0);stuck=0;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;raceBest=0;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();size();if(rot)t0=-5;tiltAsk();landscape();awake()}
+function start(){if(state!=='menu')return;closeFin();finAt=0;$('flag').classList.remove('on');cars.forEach(repair);sweep();fixRails();fxHit=0;joltV.set(0,0,0);jolt.set(0,0,0);stuck=0;place();kerb=shake=flame=cut=0;pops=[];hadGas=false;ground2=['road','road'];state='race';t0=-3;gear=1;lapNo=-1;raceBest=0;delta=null;lastLap=0;newBest=false;rec=[];sa.fill(0);sg.attributes.color.needsUpdate=true;last=[null,null];pl.forEach(p=>p.life=0);for(const k in keys)keys[k]=0;steerAxis=0;root.classList.add('race');$('go').blur();audio();size();if(rot)t0=-5;tiltAsk();landscape();awake()}
 // keep the phone's screen on while racing
 let lock=null;function awake(){if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{lock=l;if(state!=='race')l.release()}).catch(()=>{})}
 // Android can turn the screen itself; elsewhere the turned stage does the job
@@ -617,7 +639,7 @@ $('quit').onclick=()=>{$('quit').blur();pause()};$('resume').onclick=resume;$('a
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!net.on)pause()});if(!touch)addEventListener('blur',()=>{if(!net.on)pause()});
 const map={ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'h',ShiftLeft:'h'};
 function rescue(){const c=cars[0],t=tan(c.i);c.x=P[c.i].x;c.z=P[c.i].z;c.h=Math.atan2(t.x,t.z);c.v=c.lat=c.yr=c.s=c.daze=0;c.drift=false;last=[null,null];sway(c,0)}
-addEventListener('keydown',e=>{if(!$('prof').hidden||!$('board').hidden){if(e.code==='Escape'&&!$('prof').hidden)$('pclose').click();return}
+addEventListener('keydown',e=>{if(finOn)return;if(!$('prof').hidden||!$('board').hidden){if(e.code==='Escape'&&!$('prof').hidden)$('pclose').click();return}
 if(e.code==='Space'&&state==='menu'){e.preventDefault();if(!e.repeat){go();return}}
 if(state!=='race')return;if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!e.repeat)paused===1||net.menu?resume():pause();return}if(paused===1||net.menu)return;if(map[e.code]){keys[map[e.code]]=1;e.preventDefault()}if(e.code==='KeyR'&&!paused)rescue();if(e.code==='KeyC'&&!e.repeat&&!paused)nextView()});
 addEventListener('keyup',e=>{if(map[e.code])keys[map[e.code]]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;steerAxis=0});
@@ -639,7 +661,7 @@ function steerMove(e){if(e.pointerId!==sid)return;e.preventDefault();const x=alo
 zone.addEventListener('pointerdown',e=>{if(sid!==null||opt.steer===2)return;sid=e.pointerId;sx0=along(e);try{zone.setPointerCapture(sid)}catch(x){}steerMove(e)});zone.addEventListener('pointermove',steerMove);
 for(const n of['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(n,e=>{if(e.pointerId===sid){sid=null;steerTo(0)}});
 document.querySelectorAll('#pedals button').forEach(b=>{const set=v=>{keys[b.dataset.k]=v;b.classList.toggle('on',!!v)};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}set(1)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>set(0))});
-document.addEventListener('touchmove',e=>{if(state==='race')e.preventDefault()},{passive:false});for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(state==='race'&&e.target.type!=='range')e.preventDefault()},{passive:false});for(const n of['gesturestart','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
 
 // ---------- sound workshop: every sound is computed here from what makes it, nothing is recorded ----------
 // engines: fire = crank angles of the cylinders, bank = which exhaust side each one blows into, red = real revs at the top of the dial
@@ -693,7 +715,11 @@ function screechLoop(){const rr=rnd(41),n=SR*3|0,x=new Float32Array(n),V=[[1,.5]
 function airBuf(town){const rr=rnd(town?3:2),n=SR*(town?1.3:.9)|0,x=new Float32Array(n);for(const[t,a]of town?[[.021,.5],[.034,.42],[.052,.36],[.077,.3],[.11,.2]]:[[.055,.26],[.09,.18],[.16,.13],[.24,.08]])x[t*SR|0]+=a*(rr()<.5?-1:1);let l=0;for(let i=0;i<n;i++){const t=i/SR;l+=((rr()*2-1)-l)*(town?.45:.3);x[i]+=l*Math.exp(-t/(town?.24:.17))*(town?.12:.05)*Math.min(1,t/.02)}return x}
 
 // ---------- sound ----------
-let ac,eng,muted=false,gear=1,rpm=900,ld=0,scraping=0;const JOBS=[];let jobT=0;
+let ac,eng,muted=false,gear=1,rpm=900,ld=0,scraping=0;const JOBS=[];let jobT=0,eng_vol=null;const loud=()=>Math.pow(clamp(opt.vol,0,100)/70,1.6);
+// one volume for everything, kept between visits; the menu and the pause screen both show it
+function setVol(v){opt.vol=clamp(Math.round(v/5)*5,0,100);store.set('ayar',{...opt,...(quick||{})});if(eng_vol)eng_vol.gain.setTargetAtTime(.21*loud(),ac.currentTime,.03);showVol()}
+function showVol(){for(const id of['vol1','vol2']){const b=$(id),r=b.querySelector('input');r.value=opt.vol;r.style.setProperty('--v',opt.vol+'%');b.querySelector('span').textContent=opt.vol?'%'+opt.vol:'Kapalı'}}
+for(const id of['vol1','vol2']){const b=$(id),[a,c]=b.querySelectorAll('button'),r=b.querySelector('input');a.onclick=()=>setVol(opt.vol-10);c.onclick=()=>setVol(opt.vol+10);r.oninput=()=>setVol(+r.value);r.addEventListener('keydown',e=>e.stopPropagation())}showVol();
 // heavy work is done a slice at a time, so the picture never stutters while the sounds are being made
 function work(){jobT=0;const j=JOBS.shift();if(!j)return;try{j()}catch(e){console.error(e)}if(JOBS.length)jobT=setTimeout(work,touch?14:4)}
 function job(f,first){first?JOBS.unshift(f):JOBS.push(f);if(!jobT)jobT=setTimeout(work,0)}
@@ -703,7 +729,7 @@ function engineSet(k,own){const id=k+(own?'o':'r');if(SETS[id])return SETS[id];c
 function motor(S,out){const mk=b=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(out);s.start(0,R()*b.duration);return{s,g}},L=S.load.map(mk),C=S.coast.map(mk);
 return{S,set(f,load,vol,rate=1){const t=ac.currentTime,A=S.at,n=A.length;f=clamp(f,A[0]*.7,1.08);let i=0;while(i<n-2&&f>A[i+1])i++;const u=clamp(Math.log(f/A[i])/Math.log(A[i+1]/A[i]),0,1);for(let k=0;k<n;k++){const w=k===i?Math.cos(u*1.5708):k===i+1?Math.sin(u*1.5708):0,r=clamp(f/A[k]*rate,.25,3.5);L[k].s.playbackRate.setTargetAtTime(r,t,.018);L[k].g.gain.setTargetAtTime(w*vol*(C[k]?Math.sqrt(load):1),t,.028);if(C[k]){C[k].s.playbackRate.setTargetAtTime(r,t,.018);C[k].g.gain.setTargetAtTime(w*vol*Math.sqrt(1-load)*.72,t,.028)}}},stop(){const t=ac.currentTime;for(const q of[...L,...C]){q.g.gain.setTargetAtTime(0,t,.05);q.s.stop(t+.4)}}}}
 function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
-const bus=ac.createGain(),cmp=ac.createDynamicsCompressor(),air=ac.createConvolver(),wetG=ac.createGain(),cab=ac.createBiquadFilter(),own=ac.createGain();cmp.threshold.value=-13;cmp.ratio.value=5;cmp.attack.value=.004;cmp.release.value=.16;bus.connect(cmp);{const v=ac.createGain(),sh=ac.createWaveShaper();v.gain.value=.21;sh.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*2));cmp.connect(v);v.connect(sh);sh.connect(ac.destination);cmp.end=sh}air.normalize=false;wetG.gain.value=1;air.connect(wetG);wetG.connect(bus);cab.type='lowpass';cab.frequency.value=14000;cab.Q.value=.4;own.connect(cab);cab.connect(bus);cab.connect(air);
+const bus=ac.createGain(),cmp=ac.createDynamicsCompressor(),air=ac.createConvolver(),wetG=ac.createGain(),cab=ac.createBiquadFilter(),own=ac.createGain();cmp.threshold.value=-13;cmp.ratio.value=5;cmp.attack.value=.004;cmp.release.value=.16;bus.connect(cmp);{const v=ac.createGain(),sh=ac.createWaveShaper();v.gain.value=.21*loud();eng_vol=v;sh.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*2));cmp.connect(v);v.connect(sh);sh.connect(ac.destination);cmp.end=sh}air.normalize=false;wetG.gain.value=1;air.connect(wetG);wetG.connect(bus);cab.type='lowpass';cab.frequency.value=14000;cab.Q.value=.4;own.connect(cab);cab.connect(bus);cab.connect(air);
 const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);buf.getChannelData(0).forEach((_,i,a)=>a[i]=R()*2-1);const ns=ac.createBufferSource();ns.buffer=buf;ns.loop=true;ns.start();
 const band=(type,f,Qv,to=bus)=>{const b=ac.createBiquadFilter(),g=ac.createGain();b.type=type;b.frequency.value=f;b.Q.value=Qv;g.gain.value=0;ns.connect(b);b.connect(g);g.connect(to);return{b,g}};
 // kerb: the ridges chop low thump and tyre noise at a rate set by speed
@@ -920,11 +946,11 @@ function unstick(me,dt,gasOn){const t=tan(me.i),off=Math.abs(wrap(me.h-Math.atan
 
 function rivals(dt){const D=DIFF[opt.diff],W_=wet?.93:1;cars.slice(1).forEach((c,k)=>{if(!c.on)return;if(c.far){remote(c,dt);return}const a=tan(c.i),b=tan(c.i+6),turn=Math.max(a.angleTo(b),b.angleTo(tan(c.i+15))),max=Math.max(STREET?12:17,([74,72.5,71,69.5,68][k]*D.v-turn*42*D.b)*W_*seasonPush());c.v+=clamp(max-c.v,-30*dt,(D.a-k*.5)*(1-c.v/110)*dt)-9.81*(c.up||0)*dt;
 c.d+=c.v*dt/STEP;const f=((c.d%N)+N)%N,i=f|0,j=(i+1)%N,u=f-i,s=side(i),go=clamp((t0-2)/6,0,1),lane=c.lane=clamp(c.off*(1-go)+((racing[i]+(racing[j]-racing[i])*u)*.9+(k%3-1)*1.1+Math.sin(c.d*.012+k*2)*.6)*go,-HW+1.4,HW-1.4);c.i=i;if(c.kx||c.kv||c.ka||c.kw)knocked(c,dt,i,lane);const at=lane+(c.kx||0);c.x=P[i].x+(P[j].x-P[i].x)*u+s.x*at;c.z=P[i].z+(P[j].z-P[i].z)*u+s.z*at;const t=tan(i),t2=tan(i+1);c.hb=Math.atan2(t.x+(t2.x-t.x)*u,t.z+(t2.z-t.z)*u);c.h=c.hb+(c.ka||0);c.lat=c.kv||0;c.yr=c.kw||0;draw(c,dt,0);spray(c,dt)})}
-function step(dt){const me=cars[0];if(!me)return;let st=0;if(state==='race')tiltSteer();if(net.on&&(me.done||net.menu)){for(const k in keys)keys[k]=0;steerAxis=0;if(me.done)keys.b=me.v>.5?1:0}const gasOn=state==='race'&&!(net.on&&(me.done||net.menu||net.over))&&!!(keys.g||(touch&&opt.gas===0&&!keys.b));
+function step(dt){const me=cars[0];if(!me)return;let st=0;if(state==='race')tiltSteer();if(me.done||(net.on&&net.menu)){for(const k in keys)keys[k]=0;steerAxis=0;if(me.done&&state==='race'){keys.b=me.v>(net.on?.5:24)?1:0;const q=P[(me.i+5)%N],e=wrap(Math.atan2(q.x-me.x,q.z-me.z)-me.h);keys.l=clamp(e*3,0,1);keys.r=clamp(-e*3,0,1)}}const gasOn=state==='race'&&!me.done&&!(net.on&&(net.menu||net.over))&&!!(keys.g||(touch&&opt.gas===0&&!keys.b));
 if(state==='race'){if(net.on)t0=(performance.now()-net.startAt)/1000;else t0+=dt;if(t0>0){st=player(me,dt,gasOn);rivals(dt);spray(me,dt);
 for(const c of cars)if(c.on&&c.bot){const l=Math.floor(c.d/N);if(l>c.ln){if(c.ln>=0){const q=t0-c.lt;if(!c.bl||q<c.bl)c.bl=q}c.ln=l;c.lt=t0}}crashes(dt);unstick(me,dt,gasOn);
 lapTick(me);if(net.on)ghost.visible=false;for(const c of cars)if(c.on&&!c.done&&c.d>=LAPS*N)c.done=t0;
-if(me.done&&net.on)netFinish(me);else if(me.done&&inSeason())seasonFinish(me);else if(me.done){const pos=1+cars.filter(c=>c!==me&&c.done).length;tally(pos,LAPS);const nb=newBest;toMenu(`Yarışı ${pos}. bitirdin, süren ${fmt(me.done)}. ${nb?'Yeni en iyi turun: ':'En iyi turun: '}${fmt(best.t)}.`)}}}
+if(me.done&&net.on)netFinish(me);else if(me.done){if(!finAt){finAt=t0;arrive(me)}else if(t0-finAt>2.6){finAt=0;$('flag').classList.remove('on');inSeason()?seasonFinish(me):raceFinish(me)}}}}
 particles(dt);draw(me,dt,st);
 const dir=me.v>3?Math.atan2(me.lat,me.v):0;camH=me.h+(camH=wrap(camH-me.h)+(dir*.55-wrap(camH-me.h))*Math.min(1,dt*6));
 const f=new V3(Math.sin(camH),0,Math.cos(camH)),want=me.o.position.clone(),view=state==='race'?VIEWS[opt.cam]||VIEWS[0]:VIEWS[0],inside=!!view.at;
@@ -975,10 +1001,23 @@ function seasonField(){const n=sz.now;return[{car:sz.car,slot:n.slot[sz.car],loo
 const seasonPush=()=>inSeason()?1+Math.min(sz.no-1,5)*.012:1;
 const table=()=>Object.keys(sz.pts).map(Number).sort((a,b)=>sz.pts[b]-sz.pts[a]||(sz.win[b]||0)-(sz.win[a]||0)||(a===sz.car?-1:1));
 const colorIn=k=>hueOf(k,k===sz.car?me_.hue:-1),sky_=(a,b)=>(a?'Gece':'Gündüz')+', '+(b?'yağmurlu':'açık');
-function seasonFinish(me){const order=cars.filter(c=>c.on).sort((a,b)=>a.done&&b.done?a.done-b.done:a.done?-1:b.done?1:b.d-a.d),pos=order.indexOf(me)+1,time=me.done;let fast=me,ft=raceBest||1e9;for(const c of order)if(c!==me&&c.bl&&c.bl<ft){ft=c.bl;fast=c}
-const got={};order.forEach((c,i)=>{const p=PTS[i]+(c===fast?1:0);got[c.type]=p;sz.pts[c.type]+=p});sz.win[order[0].type]=(sz.win[order[0].type]||0)+1;sz.last=order.map(c=>c.type);sz.log.push(pos);const name=TRACKS[sz.cal[sz.round][0]].name,rows=order.map((c,i)=>row([['n',i+1+'.'],['dot','',colorIn(c.type)],['w',who(c.type)+(c===fast?', en hızlı tur':'')],['t',c===me?fmt(time):c.done?fmt(c.done):''],['p','+'+got[c.type]]],c===me?'me':''));
+// ---------- the finish: a flag and a number first, then the full result ----------
+const MEDAL=['#ffd23a','#dfe5e8','#e8a06a'],rank=()=>cars.filter(c=>c.on).sort((a,b)=>a.done&&b.done?a.done-b.done:a.done?-1:b.done?1:b.d-a.d);let finAt=0,finNext=null;
+const words=(p,n)=>p===1?'Kazandın!':p===2?'İkinci oldun':p===3?'Üçüncü oldun':p===n?'Sonuncu oldun':p+'. oldun';
+function arrive(me){const o=rank(),p=o.indexOf(me)+1,f=$('flag');f.style.setProperty('--md',MEDAL[p-1]||'#fff');f.querySelector('b').textContent=p+'.';f.querySelector('span').textContent=words(p,o.length);f.classList.add('on');$('count').textContent=''}
+// what: track, pos, n, stats [[value,label,record]], rows, button and what it does, party for paper rain
+function showFin(q){const f=$('fin');f.style.setProperty('--md',MEDAL[q.pos-1]||'#fff');f.classList.toggle('kur',q.pos<4);$('fp').textContent=q.pos+'.';$('fpist').textContent=q.track;$('fh').innerHTML=q.pos<4?'<svg class="kupa" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v6h10c0 12-5 19-13 20-2 4-5 6-8 7v7h9v6H20v-6h9v-7c-3-1-6-3-8-7C13 33 8 26 8 14h10zm0 11h-5c1 5 3 8 6 9-1-3-1-6-1-9zm28 0c0 3 0 6-1 9 3-1 5-4 6-9z"/></svg>':'';$('fh').append(words(q.pos,q.n));$('fst').replaceChildren(...q.stats.map(([a,b,c])=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;if(c)d.className='rek';d.append(x,y);return d}));q.rows.forEach((li,i)=>li.style.animationDelay=.25+i*.07+'s');$('fl').replaceChildren(...q.rows);$('fgo').textContent=q.btn;finNext=q.go;
+f.querySelectorAll('i').forEach(e=>e.remove());if(q.pos===1)for(let i=0;i<46;i++){const e=document.createElement('i');e.style.cssText=`left:${R()*100}%;background:${['#ffd23a','#e4251b','#fff','#4aa3ff','#4ad07d'][i%5]};--dx:${(R()-.5)*160}px;--dr:${(R()-.5)*1800}deg;animation-duration:${2.4+R()*2.6}s;animation-delay:${R()*1.3}s`;f.append(e)}
+finOn=true;root.classList.add('fin');f.hidden=false;f.scrollTop=0;size();if(!touch)$('fgo').focus({preventScroll:true})}
+function closeFin(){if(!finOn)return;finOn=false;$('fin').hidden=true;$('fin').querySelectorAll('i').forEach(e=>e.remove());root.classList.remove('fin');size()}
+$('fgo').onclick=()=>{const g=finNext;closeFin();g&&g()};$('fmn').onclick=()=>closeFin();
+const gained=(from,p)=>{const g=from-p;return[g>0?'+'+g:g<0?'−'+-g:'0',g>0?'sıra kazandın':g<0?'sıra kaybettin':'sıra değişmedi']},gap=(c,first)=>c===first?fmt(c.done):c.done?'+'+(c.done-first.done).toFixed(2).replace('.',','):'yolda';
+function raceFinish(me){const o=rank(),pos=o.indexOf(me)+1,time=me.done,nb=newBest,rows=o.map((c,i)=>row([['n',i+1+'.'],['dot','',COLORS[cars.indexOf(c)]],['w',c===me?(me_.name||'Sen')+', '+CARS[c.type].n:CARS[c.type].n],['t',gap(c,o[0])]],c===me?'me':'')),st=[[fmt(time),'toplam süren'],[fmt(raceBest||best.t),nb?'yeni rekorun!':'en iyi turun',nb],gained(me.slot+1,pos)];if(!nb&&best)st.splice(2,0,[fmt(best.t),'pist rekorun']);
+tally(pos,LAPS);const track=`${TRACKS[opt.track].name}, ${sky_(night,wet).toLocaleLowerCase('tr')}`;toMenu(`Yarışı ${pos}. bitirdin, süren ${fmt(time)}. ${nb?'Yeni en iyi turun: ':'En iyi turun: '}${fmt(best.t)}.`);showFin({track,pos,n:o.length,stats:st,rows,btn:'Yeniden yarış',go:start})}
+function seasonFinish(me){const from=me.slot+1,nb=newBest,order=rank(),pos=order.indexOf(me)+1,time=me.done;let fast=me,ft=raceBest||1e9;for(const c of order)if(c!==me&&c.bl&&c.bl<ft){ft=c.bl;fast=c}
+const got={};order.forEach((c,i)=>{const p=PTS[i]+(c===fast?1:0);got[c.type]=p;sz.pts[c.type]+=p});sz.win[order[0].type]=(sz.win[order[0].type]||0)+1;sz.last=order.map(c=>c.type);sz.log.push(pos);const name=TRACKS[sz.cal[sz.round][0]].name,rows=order.map((c,i)=>row([['n',i+1+'.'],['dot','',colorIn(c.type)],['w',who(c.type)+(c===fast?', en hızlı tur':'')],['t',gap(c,order[0])],['p','+'+got[c.type]]],c===me?'me':''));
 tally(pos,LAPS);sz.round++;if(sz.round>=CAL.length){sz.over=true;career.seasons++;if(table()[0]===sz.car)career.titles++;store.set('kariyer',career);keepSz()}else newRound();
-toMenu();seasonMenu();board(name+(pos===1?': kazandın!':`: ${pos}. oldun`),rows,'Puan durumu',standings)}
+const lap=raceBest;toMenu();seasonMenu();showFin({track:`${name}, sezonun ${sz.log.length}. yarışı`,pos,n:order.length,stats:[['+'+got[me.type],'puan'],[fmt(time),'toplam süren'],[fmt(lap||best.t),nb?'yeni rekorun!':'en iyi turun',nb],gained(from,pos)],rows,btn:'Puan durumu',go:standings})}
 const stand=()=>table().map((k,i)=>row([['n',i+1+'.'],['dot','',colorIn(k)],['w',who(k)],['t',sz.win[k]?sz.win[k]+' galibiyet':''],['p',sz.pts[k]+' p']],k===sz.car?'me':''));
 function standings(){if(sz.over){const t=table()[0];board(t===sz.car?`${sz.no}. sezonun şampiyonu sensin!`:`Şampiyon ${who(t)}`,stand(),'Kapat',()=>seasonMenu(),t===sz.car)}else board(`${sz.no}. sezon, ${sz.round}/${CAL.length} yarış`,stand(),'Devam et',()=>seasonMenu())}
 let after=null;function board(title,rows,btn,fn,win){$('bh').textContent=title;$('bl').replaceChildren(...rows);$('bgo').textContent=btn;after=fn;$('board').classList.toggle('win',!!win);$('board').hidden=false;$('bgo').focus({preventScroll:true})}
@@ -1092,7 +1131,7 @@ if(net.role==='guest')up({t:'s',s:pack(cars[0])});else toAll({t:'w',c:cars.filte
 setInterval(()=>{if(net.on&&net.role==='host'&&document.hidden)netTick(.25)},250);
 function netFinish(me){if(net.sent)return;net.sent=true;if(net.role==='host'){net.fin.h=me.done;judge()}else up({t:'fin',time:me.done});if(net.menu)resume();$('res').classList.add('on')}
 function results(m){const was=net.over;net.over=!!m.over;if(net.over&&!was){const i=m.list.findIndex(q=>q.id===net.id);if(i>=0&&m.list[i].time)tally(i+1,LAPS)}const ol=$('resl');ol.textContent='';m.list.forEach((q,i)=>{const li=document.createElement('li'),mk=(c,t)=>{const s=document.createElement('span');s.className=c;s.textContent=t;li.append(s);return s};if(q.id===net.id)li.className='me';mk('n',i+1+'.');const dot=mk('dot','');const lq=net.list&&net.list.find(x=>x.id===q.id);dot.style.background=hueOf(q.car,lq&&lq.look?lq.look[1]:-1);mk('w',q.name);mk('t',q.time?fmt(q.time):q.gone?'ayrıldı':m.over?(q.id[0]==='b'?'yoldaydı':'bitiremedi'):'yarışıyor');ol.append(li)});
-$('resh').textContent=m.over?'Sonuçlar':'Diğerleri bekleniyor';if(m.over&&state==='race'){if(net.menu)resume();$('res').classList.add('on')}
+{const i=m.list.findIndex(q=>q.id===net.id),q=m.list[i],ok=q&&q.time;$('resp').hidden=!ok;if(ok){$('resp').textContent=i+1+'.';$('resp').style.setProperty('--md',MEDAL[i]||'#fff')}$('resh').textContent=!m.over?'Diğerleri bekleniyor':ok?words(i+1,m.list.length):'Sonuçlar'}if(m.over&&state==='race'){if(net.menu)resume();$('res').classList.add('on')}
 $('back').hidden=!m.over&&net.role==='host';$('stop').hidden=m.over||net.role!=='host'}
 function backToRoom(){$('res').classList.remove('on');net.list=null;toMenu('Odadasın. Yeni yarış için hazır bekle.');load();if(net.role==='host')room();else lobby()}
 function leave(msg){up({t:'bye'});const was=net.on;reset();$('res').classList.remove('on');if(state==='race')toMenu();if(was){lobby();load();say(msg||'Odadan çıktın.')}}
