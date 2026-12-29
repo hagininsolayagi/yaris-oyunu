@@ -202,8 +202,8 @@ bpy.ops.object.select_all(action='DESELECT')
 for o in objs:o.select_set(True)
 bpy.context.view_layer.objects.active=body;body.data.use_auto_smooth=True;bpy.ops.object.join();body.name='semi'
 print('FACES',len(body.data.polygons),'TRIS',sum(len(p.vertices)-2 for p in body.data.polygons))
-bpy.ops.wm.save_as_mainfile(filepath=__import__('os').path.abspath('semi.blend'))
-bpy.ops.export_scene.gltf(filepath=__import__('os').path.abspath('semi.glb'),export_apply=True,export_texcoords=False,export_animations=False)
+bpy.ops.wm.save_as_mainfile(filepath='/home/claude/oyun/semi.blend')
+bpy.ops.export_scene.gltf(filepath='/home/claude/oyun/semi.glb',export_apply=True,export_texcoords=False,export_animations=False)
 # previews
 wd=bpy.data.worlds.new('w');sc.world=wd;wd.use_nodes=True;nt=wd.node_tree;sk=nt.nodes.new('ShaderNodeTexSky');sk.sky_type='HOSEK_WILKIE';sk.sun_direction=(.4,-.5,.75);nt.links.new(sk.outputs[0],nt.nodes['Background'].inputs[0]);nt.nodes['Background'].inputs[1].default_value=.9
 l=bpy.data.objects.new('l',bpy.data.lights.new('l','SUN'));l.data.energy=3;l.rotation_euler=(.6,.35,.3);sc.collection.objects.link(l)

@@ -11,12 +11,12 @@ function sizePost(){if(!post()){if(frameRT){frameRT.dispose();frameRT=null}retur
 const brightM=full('uniform sampler2D t;uniform vec2 px;varying vec2 vUv;void main(){vec3 c=vec3(0.);float n=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);vec3 s=texture2D(t,vUv+o*px).rgb;float l=max(s.r,max(s.g,s.b));if(!(l>=0.&&l<6e4))s=vec3(0.);s=min(s,vec3(9.));l=max(s.r,max(s.g,s.b));float w=1./(1.+l*.25);c+=s*max(0.,l-1.25)/max(l,1e-3)*w;n+=w;}gl_FragColor=vec4(c/n,1.);}',{t:{value:null},px:{value:new T.Vector2()}});
 const blurM_=full('uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}',{t:{value:null},d:{value:new T.Vector2()}});
 // speed: how much the edges streak | hit: a short jolt after a crash | drops: rain on the lens
-const finU={t:{value:null},b0:{value:null},b1:{value:null},speed:{value:0},hit:{value:0},vp:{value:new T.Vector2(.5,.6)},asp:{value:1},time:{value:0},drops:{value:0},glow:{value:1}};
-const finM=full(`uniform sampler2D t,b0,b1;uniform float speed,hit,asp,time,drops,glow;uniform vec2 vp;varying vec2 vUv;
+const finU={t:{value:null},b0:{value:null},b1:{value:null},speed:{value:0},hit:{value:0},vp:{value:new T.Vector2(.5,.6)},asp:{value:1},time:{value:0},drops:{value:0},inside:{value:0},glow:{value:1}};
+const finM=full(`uniform sampler2D t,b0,b1;uniform float speed,hit,asp,time,drops,glow,inside;uniform vec2 vp;varying vec2 vUv;
 ${NOISE}
 void main(){vec2 u=vUv;
 if(drops>0.){for(int k=0;k<2;k++){float z=k==0?5.:9.;vec2 g=u*vec2(asp,1.)*z,c=floor(g);float r=h2(c+float(k)*31.),ph=fract(time*(.05+.07*r)+r*7.);vec2 o=vec2(.25+.5*h2(c+3.1),.25+.5*h2(c+9.7)),d=fract(g)-o;float rad=.13*r*(1.-ph)+.02,l=length(d);if(r>.62&&l<rad)u-=d/rad*(1.-l/rad)*.018*drops;}}
-vec2 dir=u-vp;float edge=smoothstep(.16,.75,length(dir*vec2(asp*.62,1.)));vec2 car=(u-vec2(.5,.33))*vec2(asp,1.)/vec2(.42,.34);edge*=smoothstep(.75,1.5,length(car));
+vec2 dir=u-vp;float edge=smoothstep(.16,.75,length(dir*vec2(asp*.62,1.)));vec2 car=(u-vec2(.5,.33))*vec2(asp,1.)/vec2(.42,.34);edge*=max(inside*.8,smoothstep(.75,1.5,length(car)));
 float am=(speed*.055+hit*.05)*edge+hit*.006;vec3 c=vec3(0.);float j=h2(gl_FragCoord.xy+fract(time)*61.);
 if(am>.0006){for(int i=0;i<8;i++){c+=min(texture2D(t,u-dir*am*(float(i)+j)/8.).rgb,vec3(12.));}c/=8.;}else c=texture2D(t,u).rgb;
 if(hit>.01){vec2 s=dir*.006*hit;c.r=mix(c.r,texture2D(t,u-s).r,.8);c.b=mix(c.b,texture2D(t,u+s).b,.8);}

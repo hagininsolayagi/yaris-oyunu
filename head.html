@@ -126,7 +126,7 @@ button:disabled{cursor:default}.guest .pick button:disabled{opacity:.45}.guest .
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&display=swap" rel="stylesheet"></head><body>
 <div id="stage"><canvas id="gl"></canvas>
 <div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="note" role="status"></div><div id="turn">Telefonu sola, yan çevir</div>
-<div class="tools"><button id="quit">Duraklat</button><button id="snd">Ses açık</button></div></div>
+<div class="tools"><button id="view">Kamera</button><button id="quit">Duraklat</button><button id="snd">Ses açık</button></div></div>
 <div id="pad"><div id="zone"><div id="wheel"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg><div id="knob"></div><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></div></div>
 <div id="pedals"><button data-k="h">El freni</button><button data-k="b">Fren</button><button data-k="g">Gaz</button></div></div>
 <div id="res" role="dialog" aria-label="Yarış sonuçları"><div><h2 id="resh">Sonuçlar</h2><ol id="resl"></ol><button id="back">Odaya dön</button><button id="stop">Beklemeden bitir</button></div></div>
@@ -155,7 +155,7 @@ button:disabled{cursor:default}.guest .pick button:disabled{opacity:.45}.guest .
 <div class="row only-touch"><span>Direksiyon</span><div id="steer" class="pick"></div></div>
 <div class="row only-tilt"><span>Hassasiyet</span><div id="sens" class="pick"></div></div>
 <div class="row only-touch"><span>Gaz</span><div id="gas" class="pick"></div></div>
-<p class="only-key" style="margin:0;opacity:.8">Ok tuşları veya WASD: sür. Space: el freni, drift için virajda bas. R: piste dön. M: ses. Esc veya P: duraklat.</p>
+<p class="only-key" style="margin:0;opacity:.8">Ok tuşları veya WASD: sür. Space: el freni, drift için virajda bas. C: kamera açısı. R: piste dön. M: ses. Esc veya P: duraklat.</p>
 <p id="cred">Arabalar bu oyun için modellendi, gerçek markalarla ilgisi yok. Pist verisi: JRT-Trackmaps ve bacinger/f1-circuits (MIT)</p></div></div>
 <div id="foot"><button id="go">Yarışa başla</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>

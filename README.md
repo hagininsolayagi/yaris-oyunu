@@ -16,6 +16,7 @@ Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda
 |---|---|
 | Ok tuşları veya WASD | Sürüş |
 | Space | Menüde başlat, yarışta el freni |
+| C | Kamera açısı: uzak, yakın, kaput, tampon, kokpit |
 | R | Piste dön |
 | M | Sesi aç, kapat |
 | Esc veya P | Duraklat |
@@ -41,12 +42,11 @@ cd kaynak
 python3 build.py
 ```
 
-Araba gövdeleri Blender 4.0 betikleriyle üretilir. Değiştirmek için:
+Araba gövdeleri Blender 4.0 betikleriyle üretilir; ölçüler `arac_spec.py`, üretici `arac_main.py` içinde. Değiştirmek için:
 
 ```
-blender -b --factory-startup -P semi_body.py
-python3 gen.py
-blender -b --factory-startup -P bodies.py --
+python3 gen2.py
+blender -b --factory-startup -P arac_gen.py -- --bake
 python3 quant.py
 python3 build.py
 ```
@@ -58,5 +58,6 @@ python3 build.py
 - Diğer pist rotaları: [drjackyl/JRT-Trackmaps](https://github.com/drjackyl/JRT-Trackmaps), Unlicense.
 - [Three.js](https://threejs.org), MIT.
 - [PeerJS](https://peerjs.com), MIT.
+- [fflate](https://github.com/101arrowz/fflate), MIT (yalnızca eski tarayıcılarda yüklenir).
 
 Pist adları sahiplerine aittir. Bu proje pistlerle veya araba markalarıyla bağlantılı değildir.
