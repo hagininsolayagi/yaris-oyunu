@@ -1,8 +1,8 @@
 import subprocess,sys
 r=lambda f:open(f,encoding='utf-8').read()
-js=r('game.js').replace('__NET__',r('sezon.js')+r('net.js')).replace('__CRASH__',r('crash.js')).replace('__TRACKS__',r('tracks.json'))
+js=r('game.js').replace('__NET__',r('sezon.js')+r('net.js')).replace('__CRASH__',r('crash.js')).replace('__GORSEL__',r('gorsel.js')).replace('__EFEKT__',r('efekt.js')).replace('__TRACKS__',r('tracks.json'))
 open('chk.tmp.js','w').write(js);c=subprocess.run(['node','--check','chk.tmp.js'],capture_output=True,text=True)
 if c.returncode: sys.exit(c.stderr[:600])
-js=js.replace('__SKY__',r('sky.b64')).replace('__MODELS__',r('araclar.json'))
+js=js.replace('__MODELS__',r('araclar.json'))
 h=r('head.html')+js+'</script></body></html>'
 open('../index.html','w',encoding='utf-8').write(h);print('ok',len(h))

@@ -91,7 +91,7 @@ function passHit(from,m){m={t:'hit',to:String(m.to),by:from,j:m.j};if(m.to==='h'
 function takeHit(c,m){const j=m.j;if(!net.on||state!=='race'||!Array.isArray(j)||j.length!==6||!j.every(v=>typeof v==='number'&&isFinite(v))||c.done)return;const o=cars.find(q=>q.on&&q.id===m.by);if(c===cars[0]&&o&&t0-(o.hitAt??-9)<.4)return;if(o)o.hitAt=t0;
 const l=Math.hypot(j[0],j[1]),k=l>28?28/l:1,px=clamp(j[2],c.x-2.6,c.x+2.6),pz=clamp(j[3],c.z-2.6,c.z+2.6);bump(c,px,pz,clamp(j[4],-1,1),clamp(j[5],-1,1),shove(c,j[0]*k,j[1]*k,px,pz))}
 function netDent(id,p){const m={t:'dent',id,p};if(net.role==='host')toAll(m);else up(m)}
-function seeDent(m){const p=m.p,c=cars.find(c=>c.on&&c.far&&c.id===String(m.id));if(c&&p.length===3&&p.every(v=>typeof v==='number'&&isFinite(v)))dent(c,clamp(p[0],-1,1),clamp(p[1],-2.4,2.4),clamp(p[2],0,1))}
+function seeDent(m){const p=m.p,c=cars.find(c=>c.on&&c.far&&c.id===String(m.id));if(c&&p.length===3&&p.every(v=>typeof v==='number'&&isFinite(v))){const q=[clamp(p[0],-1,1),clamp(p[1],-2.4,2.4),clamp(p[2],0,1)];dentFx(c,...q);dent(c,...q)}}
 function vanish(id){const c=cars.find((c,k)=>k&&c.on&&c.id===id);if(c&&net.list){c.on=false;c.o.visible=false;c.d=-1e9}}
 function netTick(dt){if(!net.on||state!=='race'||!net.list)return;net.acc+=dt;if(net.acc<.05)return;net.acc=0;
 if(net.role==='guest')up({t:'s',s:pack(cars[0])});else toAll({t:'w',c:cars.filter(c=>c.on).map(c=>c.far?c.nx&&c.nx.raw:pack(c)).filter(Boolean)})}
