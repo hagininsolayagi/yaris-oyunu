@@ -21,3 +21,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Çarpma ve sürtünme sesleri
+
+Aşağıdaki kayıtların katmanlanmasıyla yapıldı, ham kayıtlar bu depoda yok:
+
+- FilmCow Royalty Free Sound Effects Library (https://filmcow.itch.io/filmcow-sfx): telifsiz, kredi gerekmez. Ulusal hükümet, kolluk kuvveti ve nefret grubu projelerinde kullanılamaz.
+- `game-sound-effects` paketindeki Kenney ve OpenGameArt sesleri: CC0 1.0.

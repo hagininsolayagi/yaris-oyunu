@@ -6,6 +6,6 @@ if c.returncode: sys.exit(c.stderr[:600])
 import re,collections
 d=[k for k,v in collections.Counter(a or c for a,c in re.findall(r'(?m)^function (\w+)|(?<=[;}])function (\w+)\(',js)).items() if v>1]
 if d: sys.exit('ayni isimde iki fonksiyon: '+str(d))
-js=js.replace('__MODELS__',json.dumps({k:base64.b64encode(gzip.compress(base64.b64decode(v),9,mtime=0)).decode() for k,v in json.loads(r('araclar.json')).items()}))
+js=js.replace('__SESLER__',r('sesler.json')).replace('__MODELS__',json.dumps({k:base64.b64encode(gzip.compress(base64.b64decode(v),9,mtime=0)).decode() for k,v in json.loads(r('araclar.json')).items()}))
 h=r('head.html')+js+'</script></body></html>'
 open('../index.html','w',encoding='utf-8').write(h);print('ok',len(h))

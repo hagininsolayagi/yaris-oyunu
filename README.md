@@ -7,7 +7,7 @@ Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda
 - **Arabalar:** Berk 4x4, Göktuğ V3, Cihat V10, Mehmed GT, Atanur RS, Furkan Coupé ve Semihline
 - **Koşullar:** gündüz veya gece, açık veya yağmurlu hava
 - Pistlerde gerçeğine yakın yokuşlar ve inişler (yaklaşık değerler, `kaynak/arazi.js`)
-- Bütün sesler oyunun içinde hesaplanır, kayıt kullanılmaz (`kaynak/ses_uret.js`)
+- Motor, egzoz ve lastik sesleri oyunun içinde hesaplanır (`kaynak/ses_uret.js`); çarpma ve sürtünme sesleri gerçek kayıtlardan katmanlandı (`kaynak/kaza_yap.py`)
 - Çarpışma fiziği ve görsel hasar, drift, üç zorluk seviyesi, en iyi tur ve hayalet araba
 
 ## Oynamak

@@ -361,6 +361,9 @@ document.addEventListener('touchmove',e=>{if(state==='race'&&e.target.type!=='ra
 __SESURET__
 // ---------- sound ----------
 let ac,eng,muted=false,gear=1,rpm=900,ld=0,scraping=0;const JOBS=[];let jobT=0,eng_vol=null;const loud=()=>Math.pow(clamp(opt.vol,0,100)/70,1.6);
+// crashes are layered from real recordings (sheet metal, glass, debris); the silence an mp3 starts with is cut so the blow lands on time
+const KAYIT=__SESLER__;
+function record(id,use){const s=atob(KAYIT[id]),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);ac.decodeAudioData(u.buffer,b=>{const d=b.getChannelData(0),r=b.sampleRate/SR;let a=0;while(a<d.length&&Math.abs(d[a])<.02)a++;let e=d.length-1;while(e>a&&Math.abs(d[e])<.002)e--;const n=(e-a)/r|0,x=new Float32Array(n);for(let i=0;i<n;i++){const p=a+i*r,k=p|0;x[i]=d[k]+((d[k+1]||0)-d[k])*(p-k)}use(x)},e=>console.error(e))}
 // one volume for everything, kept between visits; the menu and the pause screen both show it
 function setVol(v){opt.vol=clamp(Math.round(v/5)*5,0,100);store.set('ayar',{...opt,...(quick||{})});if(eng_vol)eng_vol.gain.setTargetAtTime(.21*loud(),ac.currentTime,.03);showVol()}
 function showVol(){for(const id of['vol1','vol2']){const b=$(id),r=b.querySelector('input');r.value=opt.vol;r.style.setProperty('--v',opt.vol+'%');b.querySelector('span').textContent=opt.vol?'%'+opt.vol:'Kapalı'}}
@@ -382,7 +385,8 @@ const kOut=ac.createGain(),kLp=ac.createBiquadFilter(),kOsc=ac.createOscillator(
 const tb=ac.createOscillator(),tbg=ac.createGain();tb.type='sine';tbg.gain.value=0;tb.connect(tbg);tbg.connect(cab);tb.start();
 eng={bus,air,cab,own,cmp,buf,tb,tbg,kOut,kOsc,kLp,grass:band('lowpass',300,.7),gravel:band('bandpass',1700,.8),rain:band('highpass',2500,.5),wind:band('lowpass',420,.4),roll:band('bandpass',240,.6),hiss:band('bandpass',2100,.7),pop:[],hit:[[[],[],[]],[[],[],[]]],me:null,meK:-1,near:[],town:-1};
 const loop=(x,k)=>{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=toBuf(x);s.loop=true;g.gain.value=0;s.connect(g);g.connect(bus);s.start();eng[k]={s,g}};
-for(let v=0;v<6;v++)job(()=>eng.pop.push(toBuf(popSound(v))));job(()=>loop(screechLoop(),'skid'));job(()=>loop(scrapeLoop(),'rub'));for(let v=0;v<2;v++)for(const k of[0,1])for(const s of[0,1,2])job(()=>eng.hit[k][s].push(toBuf(crashBuf(k,s,v))))}
+for(const id in KAYIT)job(()=>record(id,x=>id==='rub'?loop(x,'rub'):eng.hit[id[0]][id[1]].push(toBuf(x))));
+for(let v=0;v<6;v++)job(()=>eng.pop.push(toBuf(popSound(v))));job(()=>loop(screechLoop(),'skid'));}
 else ac.resume();
 engineSet(opt.car,1);const town=STREET?1:0;if(eng.town!==town){eng.town=town;const x=airBuf(town),r=ac.sampleRate/SR,b=ac.createBuffer(1,Math.ceil(x.length*r),ac.sampleRate),y=b.getChannelData(0);for(let i=0;i<y.length;i++){const p=i/r,k=p|0;y[i]=x[k]+((x[k+1]||0)-x[k])*(p-k)}try{eng.air.buffer=b}catch(e){}}
 for(const c of cars)if(c.on&&c!==cars[0])engineSet(c.type,0)}
@@ -391,7 +395,11 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 // one-off sounds: a buffer, how loud, how fast, and where it goes
 function shot(b,vol,rate=1,to=null,pan=0){if(!b||!eng||muted)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);let o=g;if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);o=p}o.connect(to||eng.bus);if(!to)o.connect(eng.air);s.start()}
 // kind 1 when steel barrier is involved; far away crashes are quieter and come from their own side
-function crashSound(s,kind=0,c=null){if(!eng||muted)return;let v=.42+s*.75,pan=0;if(c&&c!==cars[0]){const dx=c.x-cam.position.x,dz=c.z-cam.position.z,d=Math.hypot(dx,dz);if(d>110)return;v*=1/(1+d/11);pan=(dx*-Math.cos(cars[0].h)+dz*Math.sin(cars[0].h))/(d+4)*.8}const L=eng.hit[kind][s<.24?0:s<.62?1:2];shot(L[R()*L.length|0],v,.9+R()*.22,null,pan)}
+let hitAt=-1,hitV=0,hitN=-1;
+function crashSound(s,kind=0,c=null){if(!eng||muted)return;let v=.52+Math.sqrt(s)*.72,pan=0;if(c&&c!==cars[0]){const dx=c.x-cam.position.x,dz=c.z-cam.position.z,d=Math.hypot(dx,dz);if(d>110)return;v*=1/(1+d/11);pan=(dx*-Math.cos(cars[0].h)+dz*Math.sin(cars[0].h))/(d+4)*.8}const now=ac.currentTime;if(now-hitAt<.12&&v<hitV*1.3)return;hitAt=now;hitV=v; // both cars of one blow report it: play it once
+const L=eng.hit[kind][s<.2?0:s<.5?1:2];let n=R()*L.length|0;if(n===hitN&&L.length>1)n=(n+1)%L.length;hitN=n;shot(L[n],v*1.15,.93+R()*.14,null,pan);
+// the ear is taken up by a big blow: the engine steps back for a moment
+if(s>.3&&pan===0){const q=eng.own.gain;q.cancelScheduledValues(now);q.setTargetAtTime(1-s*.6,now,.01);q.setTargetAtTime(1,now+.25+s*.3,.25)}}
 const G=[0,60,105,155,205,260,345];
 let cut=0,hadGas=false,popWait=0,pops=[],flame=0,fl=null;
 // a burst is a list of delays; each one is a bang and a flash from the exhausts
