@@ -2,13 +2,13 @@
 
 Tarayıcıda oynanan 3D araba yarışı oyunu. Three.js ile yazıldı, telefonda da çalışır.
 
-- **Pistler:** Istanbul Park, Silverstone, Monaco, Imola, Nürburgring GP, Spa, Monza, COTA, Interlagos
+- **Pistler:** Istanbul Park, Silverstone, Monaco, Imola, Nürburgring GP, Spa, Monza, COTA, Interlagos ve Çöl Sprinti (tur yok, 7,7 km noktadan noktaya)
 - **Modlar:** tek yarış, 9 yarışlık sezon, online oda; yarışçı profili ve kariyer
 - **Arabalar:** Berk 4x4, Göktuğ V3, Cihat V10, Mehmed GT, Atanur RS, Furkan Coupé ve Semihline
-- **Koşullar:** gündüz veya gece, açık veya yağmurlu hava
+- **Koşullar:** gündüz veya gece, açık veya yağmurlu hava, çölde kum fırtınası; tur sayısı 1-12 arası seçilir
 - Pistlerde gerçeğine yakın yokuşlar ve inişler (yaklaşık değerler, `kaynak/arazi.js`)
 - Motor, egzoz ve lastik sesleri oyunun içinde hesaplanır (`kaynak/ses_uret.js`); çarpma ve sürtünme sesleri gerçek kayıtlardan katmanlandı (`kaynak/kaza_yap.py`)
-- Çarpışma fiziği ve görsel hasar, drift, üç zorluk seviyesi, en iyi tur ve hayalet araba
+- Çarpışma fiziği, görsel hasar ve hasar göstergesi, drift, üç zorluk seviyesi, en iyi tur ve hayalet araba
 
 ## Oynamak
 

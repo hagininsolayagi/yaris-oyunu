@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Pist Seçmeli Yarış</title>
-<meta name="claude:search" content="Tarayıcıda oynanan 3D araba yarışı oyunu. Yedi araba, dokuz pist (Istanbul Park, Silverstone, Monaco, Imola, Nürburgring GP, Spa, Monza, COTA, Interlagos), sezon modu, yarışçı profili, gece ve yağmur modu, drift, hayalet araba ve zorluk seviyesi var. Telefonda da oynanır. Racing game with car and track selection, night, rain, drift, ghost lap.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3D araba yarışı oyunu. Yedi araba, on pist (Çöl Sprinti, Istanbul Park, Silverstone, Monaco, Imola, Nürburgring GP, Spa, Monza, COTA, Interlagos), sezon modu, yarışçı profili, gece ve yağmur modu, drift, hayalet araba ve zorluk seviyesi var. Telefonda da oynanır. Racing game with car and track selection, night, rain, drift, ghost lap.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>
 :root{color-scheme:dark;--vw:1vw;--vh:1vh;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--drop:0px}
@@ -17,6 +17,9 @@ button:focus-visible{outline:3px solid #ffd23a;outline-offset:2px}
 #map{position:fixed;top:calc(8px + var(--st) + var(--drop));right:calc(8px + var(--sr));width:clamp(92px,calc(16*var(--vw)),170px);background:#0007;border-radius:8px}
 #mir{top:calc(8px + var(--st));left:50%;transform:translateX(-50%);width:clamp(150px,calc(calc(100*var(--vw)) - 420px),360px);aspect-ratio:3.4}
 #dash{left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sb));width:min(340px,calc(80*var(--vw)))}
+#hasar{left:calc(14px + var(--sl));bottom:calc(14px + var(--sb));width:78px;padding:8px 8px 5px;background:#0007;border-radius:10px;text-align:center}#hasar svg{display:block;width:100%}#hasar b{display:block;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.3}
+#hasar .kasa{fill:#0b0f0ccc;stroke:#ffffff80;stroke-width:1.2}#hasar .cam{fill:#9fc4d8a0}#hasar .tavan{fill:#ffffff30}#hasar path,#hasar rect{transition:fill .25s}#h_ml,#h_mr,#h_sp,#h_wg{fill:#ffffffb0}#h_ml.yok,#h_mr.yok,#h_sp.yok,#h_wg.yok{fill:none;stroke:#e4251b;stroke-width:.9;stroke-dasharray:2 1.500}#h_eng{fill:none}#h_eng.on{fill:#ff3b2e;stroke:#000;stroke-width:.6;animation:yan 1s infinite alternate}@keyframes yan{to{opacity:.35}}#hasar.vur{animation:vur .5s}@keyframes vur{0%,60%{background:#e4251bd0}100%{background:#0007}}
+.touch #hasar{width:54px;box-sizing:border-box;padding:5px 5px 2px;border-radius:8px;bottom:calc(110px + var(--sb))}.touch #hasar b{font-size:12px;margin:0 -4px;font-weight:600}.tilt #hasar{bottom:calc(148px + var(--sb))}@media (prefers-reduced-motion:reduce){#h_eng.on,#hasar.vur{animation:none}}
 #count{inset:0;display:grid;place-items:center;font-size:min(calc(34*var(--vw)),200px);font-style:italic;font-weight:700;text-shadow:0 4px 24px #000a;padding-bottom:calc(20*var(--vh))}
 #hud .tools{pointer-events:auto;top:calc(16px + clamp(92px,calc(16*var(--vw)),170px) + var(--st) + var(--drop));right:calc(8px + var(--sr));display:flex;gap:6px}
 .tools button{background:#0009;padding:6px 12px;min-height:36px}
@@ -95,7 +98,7 @@ h1{font-size:60px;font-weight:700;font-style:italic;line-height:.9;margin:0}
 .pick.maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .maps button{padding:6px 7px 7px!important;line-height:1.15;font-size:14px;overflow-wrap:anywhere;align-self:stretch;display:flex;flex-direction:column}
 .maps svg{display:block;width:100%;height:auto;max-height:84px;margin-bottom:5px}.maps path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linejoin:round}.maps .st{stroke:#e4251b;stroke-width:4}
-.maps small{margin-top:auto;padding-top:2px}
+.maps circle,#sinfo circle{fill:currentColor}.maps small{margin-top:auto;padding-top:2px}
 .pick button{background:#ffffff1f;padding:5px 11px;min-height:38px;text-align:left}
 .pick button[aria-pressed=true]{background:#fff;color:#10241a}
 .pick small{display:block;font-size:13px;line-height:1.2;opacity:.75}
@@ -147,7 +150,7 @@ button:disabled{cursor:default}.guest .pick button:disabled{opacity:.45}.guest .
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&display=swap" rel="stylesheet"></head><body>
 <div id="stage"><canvas id="gl"></canvas>
-<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="count"></div><div id="flag" role="status"><b></b><span></span></div><div id="note" role="status"></div><div id="turn">Telefonu sola, yan çevir</div>
+<div id="hud"><div id="info"></div><canvas id="map" width="360" height="360"></canvas><div id="mir"></div><canvas id="dash" width="720" height="340"></canvas><div id="hasar" role="img" aria-label="Aracın hasar durumu"><svg viewBox="0 0 60 104" aria-hidden="true"><path class="kasa" d="M17 7Q30 1 43 7Q50 11 50 24V82Q50 95 43 99Q30 103 17 99Q10 95 10 82V24Q10 11 17 7Z"/><path id="h_fl" d="M29 5.500Q21 5.500 17.500 9Q13 13 13 25V31L29 28Z"/><path id="h_fr" d="M31 5.500Q39 5.500 42.500 9Q47 13 47 25V31L31 28Z"/><path id="h_l" d="M13 33.500L18.500 37V70L13 74Z"/><path id="h_r" d="M47 33.500L41.500 37V70L47 74Z"/><path id="h_rl" d="M13 76.500L29 79V98.500Q21 98.500 17.500 96Q13 92 13 84Z"/><path id="h_rr" d="M47 76.500L31 79V98.500Q39 98.500 42.500 96Q47 92 47 84Z"/><path class="cam" d="M20.500 37Q30 33.500 39.500 37L37 45H23ZM23 66H37L39 72Q30 74.500 21 72Z"/><rect class="tavan" x="22.500" y="47" width="15" height="17" rx="3"/><path id="h_ml" d="M9.500 35L4 37.500V41.500L9.500 40Z"/><path id="h_mr" d="M50.500 35L56 37.500V41.500L50.500 40Z"/><rect id="h_sp" x="15" y="1" width="30" height="2.200" rx="1"/><rect id="h_wg" x="12" y="100.800" width="36" height="2.600" rx="1"/><circle id="h_lfl" cx="18" cy="11.500" r="2.600"/><circle id="h_lfr" cx="42" cy="11.500" r="2.600"/><rect id="h_lrl" x="15" y="93" width="8" height="2.800" rx="1"/><rect id="h_lrr" x="37" y="93" width="8" height="2.800" rx="1"/><path id="h_eng" d="M25 13h3v-2h4v2h3l2 3v5l-2 2h-8l-2-2h-2v-5h2z"/></svg><b id="h_t">Sağlam</b></div><div id="count"></div><div id="flag" role="status"><b></b><span></span></div><div id="note" role="status"></div><div id="turn">Telefonu sola, yan çevir</div>
 <div class="tools"><button id="view">Kamera</button><button id="quit">Duraklat</button><button id="snd">Ses açık</button></div></div>
 <div id="pad"><div id="zone"><div id="wheel"><svg viewBox="0 0 24 24"><path d="M16 4v16L5 12z"/></svg><div id="knob"></div><svg viewBox="0 0 24 24"><path d="M8 4v16l11-8z"/></svg></div></div>
 <div id="pedals"><button data-k="h">El freni</button><button data-k="b">Fren</button><button data-k="g">Gaz</button></div></div>
@@ -159,7 +162,7 @@ button:disabled{cursor:default}.guest .pick button:disabled{opacity:.45}.guest .
 <div class="two"><label>Adın<input id="pname" maxlength="12" autocomplete="nickname" enterkeyhint="done"></label><label>Numaran<input id="pnum" type="number" inputmode="numeric" min="0" max="99" enterkeyhint="done"></label></div>
 <canvas id="pview" width="360" height="150" aria-hidden="true"></canvas><div class="lb">Boya rengi</div><div id="phue"></div><p id="pcar"></p>
 <div class="lb">Kariyer</div><div id="pstat"></div>
-<ol id="plhead"><li><span class="w">En iyi turların</span><span class="t">Kuru</span><span class="t">Yağmur</span></li></ol><ol id="plaps"></ol>
+<ol id="plhead"><li><span class="w">En iyi turların</span><span class="t">Kuru</span><span class="t">Zor hava</span></li></ol><ol id="plaps"></ol>
 <p class="fine">Profilin ve sezonun yalnızca bu tarayıcıda saklanır.</p><button id="pclose">Tamam</button></div></div>
 <div id="board" class="dlg" role="dialog" aria-labelledby="bh" hidden><div><svg class="cup" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v6h10c0 12-5 19-13 20-2 4-5 6-8 7v7h9v6H20v-6h9v-7c-3-1-6-3-8-7C13 33 8 26 8 14h10zm0 11h-5c1 5 3 8 6 9-1-3-1-6-1-9zm28 0c0 3 0 6-1 9 3-1 5-4 6-9z"/></svg><h2 id="bh"></h2><ol id="bl"></ol><button id="bgo"></button></div></div>
 <div id="menu"><div id="scroll"><div><div class="top"><h1>Yarış</h1><button id="me"></button></div><p id="msg"></p>
@@ -171,6 +174,7 @@ button:disabled{cursor:default}.guest .pick button:disabled{opacity:.45}.guest .
 <div id="sbox" class="row" hidden><span>Sıradaki</span><div><div id="sinfo"></div><ol id="scal"></ol><div class="acts"><button id="sall">Puan durumu</button><button id="sdel">Sezonu bırak</button></div></div></div>
 <div class="row r-car"><span>Araba</span><div><div id="cars" class="pick garage"></div><p id="about" role="status"></p></div></div>
 <div class="row r-set"><span>Pist</span><div id="tracks" class="pick maps"></div></div>
+<div class="row r-set"><span>Tur sayısı</span><div><div id="laps" class="pick"></div><p id="lapn" class="hint"></p></div></div>
 <div class="row r-set"><span>Saat</span><div id="time" class="pick"></div></div>
 <div class="row r-set"><span>Hava</span><div id="wx" class="pick"></div></div>
 <div class="row r-car"><span>Rakipler</span><div id="diff" class="pick"></div></div>

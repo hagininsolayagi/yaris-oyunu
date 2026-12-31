@@ -23,7 +23,7 @@ if(c.far){if(J.j>1.2){c.hitAt=t0;netHit(c.id,-J.x,-J.z,t.px,t.pz,-t.x,-t.z)}}els
 // computer cars only nudge each other aside
 const B=cars.filter(c=>c.on&&c.bot&&!c.far);for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(Math.abs(a.d-b.d)*STEP>4.6)continue;const t=touchBoxes(a,b);if(!t)continue;const q=Math.sign((a.lane+(a.kx||0))-(b.lane+(b.kx||0))||1);a.kv=clamp((a.kv||0)+q*7*dt,-5,5);b.kv=clamp((b.kv||0)-q*7*dt,-5,5)}}
 // a computer car knocked off its line slides, swings round, then gathers itself up again
-function knocked(c,dt,i,lane){c.kx=(c.kx||0)+(c.kv||0)*dt;c.ka=wrap((c.ka||0)+(c.kw||0)*dt);const lo=-limR[i]+1.15-lane,hi=limL[i]-1.15-lane;if(c.kx<lo||c.kx>hi){const hit=Math.abs(c.kv||0);c.kx=clamp(c.kx,lo,hi);if(hit>2.5){const s=side(i),q=c.kv>0?1:-1;bump(c,c.x+s.x*q,c.z+s.z*q,-s.x*q,-s.z*q,hit);c.kw+=(R()-.5)*hit*.25}c.kv*=-.25;c.v*=.96}
+function knocked(c,dt,i,lane){c.kx=(c.kx||0)+(c.kv||0)*dt;c.ka=wrap((c.ka||0)+(c.kw||0)*dt);const lo=-limR[i]+1.15-lane,hi=limL[i]-1.15-lane;if(c.kx<lo||c.kx>hi){const hit=Math.abs(c.kv||0);c.kx=clamp(c.kx,lo,hi);if(hit>2.5&&!DESERT){const s=side(i),q=c.kv>0?1:-1;bump(c,c.x+s.x*q,c.z+s.z*q,-s.x*q,-s.z*q,hit);c.kw+=(R()-.5)*hit*.25}c.kv*=-.25;c.v*=.96}
 const calm=Math.abs(c.kw||0)<.6?1:0;c.kv=(c.kv||0)*Math.exp(-2.4*dt)-c.kx*1.1*calm*dt;c.kw=(c.kw||0)*Math.exp(-2.1*dt)-c.ka*(calm?9:2)*dt;if(calm)c.ka*=Math.exp(-1.6*dt);c.v*=1-Math.min(.9,Math.abs(Math.sin(c.ka))*.9*dt);c.drift=Math.abs(c.ka)>.25;
 if(c.drift&&!wet&&c.v>8&&R()<dt*40)emit(c.x-Math.sin(c.h)*1.3,.25,c.z-Math.cos(c.h)*1.3,R()-.5,1,R()-.5,1.4,.6,3.8,.3)}
 // the barrier gives a little back and turns the car along itself
@@ -80,7 +80,7 @@ function tear(c,p,s){const I=partsOf(c.type),b=I.box[p];if(!b||c.dmg.off[p])retu
 if(!m.userData.whole){m.userData.whole=m.geometry;m.geometry=m.geometry.clone()}const f=new T.BufferGeometry();for(const n in m.geometry.attributes)f.setAttribute(n,m.userData.whole.attributes[n]);f.setIndex(go);m.geometry.setIndex(keep);const x=new T.Mesh(f,m.material);x.matrixAutoUpdate=false;x.matrix.copy(mx);x.castShadow=true;g.add(x)});
 const sn=Math.sin(c.h),k=Math.cos(c.h),[vx,vz]=velOf(c),sd=Math.sign(mid[0]);g.position.set(c.x+mid[0]*k+mid[2]*sn,mid[1]+c.o.position.y,c.z-mid[0]*sn+mid[2]*k);g.rotation.order='YXZ';g.rotation.y=c.h;scene.add(g);const o=p<3||p>5?sd*(1.5+R()*2.5):(R()-.5)*3;flying.push({o:g,y:mid[1],low:Math.max(.04,(b.b[1]-b.a[1])*.3),vx:vx*.72+k*o,vy:1.5+R()*2.5*(.5+s),vz:vz*.72-sn*o,wx:(R()-.5)*9,wy:(R()-.5)*8,wz:(R()-.5)*9});while(flying.length>14)scene.remove(flying.shift().o)}
 const fold=(x,y,z)=>Math.sin(x*7.3+z*5.1+1.3)*Math.sin(y*10.7+x*3.9)+.6*Math.sin(z*12.1-y*6.7+x*8.3);
-const newDmg=()=>({f:0,r:0,l:0,w:0,smoke:0,off:{},at:0});
+const newDmg=()=>({z:{},f:0,r:0,l:0,w:0,smoke:0,off:{},at:0});
 function dent(c,lx,lz,s){if(!c.body)return;const nose=Math.abs(lz)/HL>Math.abs(lx)/HW_*.98,q=CARS[c.type],len=lz>0?q.lamp[2]+.06:-q.tail[2]+.04,D=c.dmg||(c.dmg=newDmg()),fr=lz>0?1:-1,sx=Math.sign(lx||1),H0=q.look?.72:.55,y=H0+(Math.abs(Math.sin(lx*37+lz*91))-.5)*.12,sl=nose?clamp(Math.abs(lx)-.3,0,.6)*.8:0,at=nose?[lx,y,fr*len]:[sx*(q.st[0]+.1),y,lz],dir=nose?[-sx*sl,0,-fr*Math.sqrt(1-sl*sl)]:[-sx,0,0];
 const u=c.paint.userData.u.uHit.value;c.hits=(c.hits||0)+1;u[(c.hits-1)%DENTS].set(at[0],at[1],at[2],clamp(.12+s*.88,0,1));
 const axle=!nose&&Math.min(Math.abs(lz-q.st[2]),Math.abs(lz-q.st[3]))<.45?.45:1,rad=nose?.48+.55*s:.42+.55*s,deep=(nose?.045+.24*s:.03+.13*s)*axle,cap=nose?.34:.17,buck=nose?.10*s*s:0,O=[0,0,0];
@@ -95,6 +95,7 @@ any=true;const keep=over?1-.10*f:1;for(let a=0;a<3;a++){const lim=a===1?.14:cap,
 const e=i*ns;for(let a=0;a<3;a++)na[e+a]=clamp(na[e+a]+(1-Math.abs(dir[a]))*fold(x+a*1.7,yy,z+a)*78*Math.max(f,.0)*(.4+s*.6),-127,127)}
 if(any){mine.attributes.position.data.needsUpdate=true;mine.attributes.normal.data.needsUpdate=true}});
 // what gives way
+{const k=nose?(fr>0?'f':'r'):sx>0?'l':'r',add=(q,v)=>D.z[q]=(D.z[q]||0)+v;if(nose){const m=clamp(Math.abs(lx)*1.1,0,.8),me=sx>0?'l':'r',ot=sx>0?'r':'l';add(k+me,s*(.55+m*.5));add(k+ot,s*(.55-m*.6))}else{add(k,s*.95);if(Math.abs(lz)>1)add((lz>0?'f':'r')+k,s*.35)}}
 const brk=c.hurt.uBrk.value,cr=c.hurt.uCr.value,G_=partsOf(c.type).glass;const crack=(i,p,w)=>{if(p&&Math.abs(cr[i].w)<Math.abs(w))cr[i].set(p[0],p[1],p[2],w)};
 if(nose){const key=fr>0?(sx>0?'x':'y'):(sx>0?'z':'w'),oth=fr>0?(sx>0?'y':'x'):(sx>0?'w':'z');if(s>.28&&Math.abs(lx)>.12||s>.6)brk[key]=1;if(s>.8)brk[oth]=1;
 if(fr>0){D.f+=s;if(D.f>.5)tear(c,3,s);if(D.f>1.15||s>.72)crack(0,[lx*.45,G_.f[1],G_.f[2]],Math.min(1.1,.45+D.f*.3));D.smoke=D.f>.7?Math.min(2.4,D.f-.35):0}

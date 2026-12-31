@@ -1,6 +1,6 @@
 // ---------- online rooms: one player hosts, the others connect straight to that device ----------
 // The host relays positions, drives the computer cars and keeps the official results.
-const NV=4,MAXP=6,PRE='semihyaris-',LETTERS='ABCDEFGHJKMNPRSTUVYZ',SHARED=['track','time','wx','diff'];
+const NV=5,MAXP=6,PRE='semihyaris-',LETTERS='ABCDEFGHJKMNPRSTUVYZ',SHARED=['track','time','wx','diff','laps'];
 const PEERJS={src:'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',sri:'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'};
 const cleanName=s=>String(s??'').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim().slice(0,12)||'Oyuncu';
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d,int=(v,a,b,d)=>Math.round(num(v,a,b,d));
@@ -12,8 +12,8 @@ const newPeer=id=>new Peer(id,window.PEER_OPTS||{});
 const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(36).padStart(2,'0')).join('');
 function why(e){const t=e&&e.type;if(t==='peer-unavailable')return'Bu kodla açık bir oda yok. Kodu kontrol et.';if(t==='browser-incompatible')return'Bu tarayıcı online oyunu desteklemiyor.';
 return window.top!==window?'Bu sayfada online bağlantı kurulamıyor. Oyunu GitHub adresinden aç.':'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'}
-function mySet(){return{track:opt.track,time:opt.time,wx:opt.wx,diff:opt.diff,bots:net.bots?1:0}}
-function applySet(s){if(!s)return;opt.track=int(s.track,0,TRACKS.length-1,0);opt.time=int(s.time,0,1,0);opt.wx=int(s.wx,0,1,0);opt.diff=int(s.diff,0,2,1);net.bots=!!s.bots;SHARED.forEach(syncPick)}
+function mySet(){return{track:opt.track,time:opt.time,wx:opt.wx,diff:opt.diff,laps:opt.laps,bots:net.bots?1:0}}
+function applySet(s){if(!s)return;opt.track=int(s.track,0,TRACKS.length-1,0);opt.time=int(s.time,0,1,0);opt.wx=int(s.wx,0,1,0);opt.diff=int(s.diff,0,2,1);opt.laps=int(s.laps,0,LAPC.length-1,0);net.bots=!!s.bots;SHARED.forEach(syncPick)}
 function busy(b){$('mk').disabled=$('jn').disabled=b}
 function reset(){clearInterval(net.beat);const p=net.peer;Object.assign(net,{on:false,role:null,peer:null,conn:null,players:[],list:null,racing:false,fin:{},over:false,menu:false,seq:0,seen:0});if(p)try{p.destroy()}catch(e){}root.classList.remove('guest')}
 
@@ -105,7 +105,7 @@ function leave(msg){up({t:'bye'});const was=net.on;reset();$('res').classList.re
 
 // --- waiting room
 function saveNick(){const n=cleanName($('nick').value);$('nick').value=n;store.set('ad',n);me_.name=n;store.set('profil',me_);badge();return n}
-function setMode(m){if(m===mode)return;if(mode===2&&net.on)leave('');if(mode===1&&quick){Object.assign(opt,quick);quick=null;['car',...SHARED].forEach(syncPick)}mode=m;online=m===2;if(m===1)quick={car:opt.car,track:opt.track,time:opt.time,wx:opt.wx,diff:opt.diff};[...$('mode').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===m));root.classList.toggle('season',m===1);root.classList.remove('racing-season');$('sbox').hidden=true;if(m<2)store.set('mod',m);lobby();if(m===1)seasonMenu();else if(cars.length)load()}
+function setMode(m){if(m===mode)return;if(mode===2&&net.on)leave('');if(mode===1&&quick){Object.assign(opt,quick);quick=null;['car',...SHARED].forEach(syncPick)}mode=m;online=m===2;if(m===1)quick={car:opt.car,track:opt.track,time:opt.time,wx:opt.wx,diff:opt.diff,laps:opt.laps};[...$('mode').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===m));root.classList.toggle('season',m===1);root.classList.remove('racing-season');$('sbox').hidden=true;if(m<2)store.set('mod',m);lobby();if(m===1)seasonMenu();else if(cars.length)load()}
 function lobby(){root.classList.toggle('online',online);$('online').hidden=!online;$('lob0').hidden=net.on;$('lob1').hidden=!net.on;const go=$('go'),g=net.role==='guest';
 go.hidden=online&&!net.on;go.disabled=online&&(net.role!=='host'||net.racing);go.textContent=!online?'Yarışa başla':!net.on?'Önce oda kur ya da katıl':g?(net.hostRacing?'Yarış sürüyor, bitmesini bekle':'Kuran başlatınca yarış başlar'):net.racing?'Yarış sürüyor':'Yarışı başlat';
 SHARED.forEach(k=>[...PICK[k].children].forEach(b=>b.disabled=g));
